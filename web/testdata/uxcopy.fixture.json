@@ -2,7 +2,7 @@
   "_generatedBy": "infrix uxcopy generate",
   "_source": "pkg/uxcopy",
   "_schemaVersion": 1,
-  "_contentSha256": "491e7504c1915dcdfe2e99b3c5b151aa2bf5db5b016019d49f78e9b2cc903e7d",
+  "_contentSha256": "3765c4b1e9f51adf9aa52f02ac5dccc7872a1f68fd60c57f598b6b79511abee2",
   "version": "1",
   "labels": [
     {
@@ -137,6 +137,13 @@
       "neverUseWhen": [
         "l0Verified=false"
       ]
+    },
+    {
+      "id": "error.ACT_CONFLICT",
+      "category": "error",
+      "short": "Two governed acts waited on each other",
+      "plain": "Governed acts are serialized on the rows they write: a row one act holds is invisible to every other act until it commits, and an act that needs it waits. Two acts each held a row the other needed (two calls that each call the other's contract, or two acts that touch the same records in opposite orders), so the act that asked second was refused at once rather than left to wait out its budget.",
+      "technical": "error_code: ACT_CONFLICT"
     },
     {
       "id": "error.AGENT_APPROVAL_EXPIRED",
@@ -2700,6 +2707,24 @@
     }
   ],
   "errors": [
+    {
+      "code": "ACT_CONFLICT",
+      "title": "Two governed acts waited on each other",
+      "plainMeaning": "Governed acts are serialized on the rows they write: a row one act holds is invisible to every other act until it commits, and an act that needs it waits. Two acts each held a row the other needed (two calls that each call the other's contract, or two acts that touch the same records in opposite orders), so the act that asked second was refused at once rather than left to wait out its budget.",
+      "fixes": [
+        {
+          "label": "Submit the refused act again; the act it waited on ends within its own budget",
+          "safeToRun": false
+        },
+        {
+          "label": "If two of your acts each touch what the other touches, run them one after the other",
+          "safeToRun": false
+        }
+      ],
+      "retryGuidance": "This is often transient — wait a moment and try again.",
+      "docs": "docs/errors/act-conflict.md",
+      "technical": "error_code: ACT_CONFLICT"
+    },
     {
       "code": "AGENT_APPROVAL_EXPIRED",
       "title": "The approval has expired",
