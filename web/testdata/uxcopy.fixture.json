@@ -2,7 +2,7 @@
   "_generatedBy": "infrix uxcopy generate",
   "_source": "pkg/uxcopy",
   "_schemaVersion": 1,
-  "_contentSha256": "3765c4b1e9f51adf9aa52f02ac5dccc7872a1f68fd60c57f598b6b79511abee2",
+  "_contentSha256": "9c08c6a4496ce466214bc657c234bb31ec2f6ff3bca3852d9b71163093240343",
   "version": "1",
   "labels": [
     {
@@ -363,6 +363,13 @@
       "technical": "error_code: AUDIT_UNAVAILABLE"
     },
     {
+      "id": "error.AUDIT_WATCH_LAGGED",
+      "category": "error",
+      "short": "The audit watch fell behind the chain",
+      "plain": "The watch's reader was slower than the chain, so the stream ended at the first event it could not hold. Nothing was lost: read from missedSequence with /v4/audit/chain/events, then open a new watch.",
+      "technical": "error_code: AUDIT_WATCH_LAGGED"
+    },
+    {
       "id": "error.BAD_REQUEST",
       "category": "error",
       "short": "The request is malformed",
@@ -718,6 +725,13 @@
       "short": "Forbidden",
       "plain": "The authenticated caller may not do this.",
       "technical": "error_code: FORBIDDEN"
+    },
+    {
+      "id": "error.GATE_UNSET",
+      "category": "error",
+      "short": "The ghost door cannot decide who may see the contract",
+      "plain": "The gate this node wired on its ghost door does not decide contract visibility, so the form answers no one: a defect in the node, not the request.",
+      "technical": "error_code: GATE_UNSET"
     },
     {
       "id": "error.GHOST_CALLER_MISMATCH",
@@ -3179,6 +3193,20 @@
       "technical": "error_code: AUDIT_UNAVAILABLE"
     },
     {
+      "code": "AUDIT_WATCH_LAGGED",
+      "title": "The audit watch fell behind the chain",
+      "plainMeaning": "The watch's reader was slower than the chain, so the stream ended at the first event it could not hold. Nothing was lost: read from missedSequence with /v4/audit/chain/events, then open a new watch.",
+      "fixes": [
+        {
+          "label": "Ask again after a short back-off.",
+          "safeToRun": false
+        }
+      ],
+      "retryGuidance": "This is often transient — wait a moment and try again.",
+      "docs": "docs/errors/audit-door.md",
+      "technical": "error_code: AUDIT_WATCH_LAGGED"
+    },
+    {
       "code": "BAD_REQUEST",
       "title": "The request is malformed",
       "plainMeaning": "The request body or a parameter could not be read.",
@@ -3907,6 +3935,19 @@
       ],
       "docs": "docs/errors/api-v4.md",
       "technical": "error_code: FORBIDDEN"
+    },
+    {
+      "code": "GATE_UNSET",
+      "title": "The ghost door cannot decide who may see the contract",
+      "plainMeaning": "The gate this node wired on its ghost door does not decide contract visibility, so the form answers no one: a defect in the node, not the request.",
+      "fixes": [
+        {
+          "label": "Read the message and the summary, correct what they name, and ask again.",
+          "safeToRun": false
+        }
+      ],
+      "docs": "docs/errors/ghost.md",
+      "technical": "error_code: GATE_UNSET"
     },
     {
       "code": "GHOST_CALLER_MISMATCH",
