@@ -132,6 +132,16 @@ for (const flow of ['escrow', 'verify', 'inspect', 'readiness', 'metamask']) {
   if (secondary.some((b) => /sample/i.test(b.textContent))) ok('verify offers the bundled sample'); else fail('verify sample', 'no sample button');
 }
 
+// Verify, used: a package written by hand is intact, and is not called verified.
+for (const name of ['forged', 'forged-chain', 'forged-batch']) {
+  const root = mountFlow('verify');
+  root.collect('guided-paste')[0].value = fs.readFileSync(path.join(webRoot, 'testdata', `portable-fixture.${name}.json`), 'utf8');
+  for (const b of root.collect('guided-primary')) for (const fn of b._listeners.click || []) fn();
+  const shown = () => root.collect('guided-result').map((n) => n.children.filter((c) => !c.hasClass('guided-details')).map((c) => c.allText()).join(' ')).join(' ');
+  for (let i = 0; i < 200 && !/intact/i.test(shown()); i++) await new Promise((r) => setTimeout(r, 10));
+  if (/Package intact/.test(shown()) && !/\bverified\b|\b[LG][1-4]\b/i.test(shown())) ok(`verify calls a ${name} package intact, not verified`); else fail(`verify verdict, ${name}`, shown());
+}
+
 // Inspect: intent field + inspect button.
 {
   const root = mountFlow('inspect');

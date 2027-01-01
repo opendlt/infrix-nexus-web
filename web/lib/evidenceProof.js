@@ -24,6 +24,7 @@
 // The renderer is presentational only — RPC plumbing (export download,
 // raw fetches) lives in views/prove.js.
 
+import { anchorSeen } from '/lib/verdictText.js';
 import { shortHash, formatTime, jsonBlock, hashChip, STAGE_KEYS } from '/lib/spineCommon.js';
 import { severityBadge, sortBySeverity } from '/lib/severity.js';
 import { crossCheckL0 } from '/lib/l0CrossCheck.js';
@@ -95,7 +96,7 @@ export function renderEvidenceProof(proof, opts = {}) {
     root.appendChild(renderCrossBindings(proof.crossBindings));
   }
 
-  // 7. Anchor + L0 cross-check (RUNBOOK-07 SP8 — onL0Verified upgrades the receipt)
+  // 7. Anchor + L0 cross-check (RUNBOOK-07 SP8 — onL0Verified reports the find)
   if (proof.anchor) root.appendChild(renderAnchorPanel(proof.anchor, opts.onL0Verified));
 
   // 8. Chain walker
@@ -384,8 +385,8 @@ function renderAnchorPanel(a, onL0Verified) {
     // browser can confirm the anchor DIRECTLY against Accumulate L0 (not via the
     // Infrix node). This is the working in-app cross-check. It fails closed when
     // L0 isn't CORS-reachable; the copy-paste "Verify independently (live L0)"
-    // command above remains the fallback for locked-down deployments. On a
-    // confirmation it notifies onL0Verified so the caller can upgrade the receipt.
+    // command above is what shows that the transaction anchors this bundle. On a
+    // find it notifies onL0Verified.
     const x = document.createElement('button');
     x.type = 'button';
     x.className = 'verify-btn evidence-l0-crosscheck';
@@ -401,11 +402,11 @@ function renderAnchorPanel(a, onL0Verified) {
       const r = await crossCheckL0(a);
       if (r.ok && r.l0Verified) {
         status.className = 'evidence-l0-status is-ok';
-        status.textContent = `✓ Confirmed on ${r.network} at block ${a.blockHeight} — anchor exists on L0.`;
+        status.textContent = anchorSeen(r.network);
         if (typeof onL0Verified === 'function') { try { onL0Verified(r); } catch (_) {} }
       } else {
         status.className = 'evidence-l0-status is-fail';
-        status.textContent = `✗ ${r.reason || 'L0 cross-check failed'} — receipt stays L3; use the CLI command above.`;
+        status.textContent = `✗ ${r.reason || 'L0 cross-check failed'} — use the CLI command above.`;
         x.disabled = false;
       }
     });

@@ -1,15 +1,14 @@
-// RUNBOOK-07 SP8 — in-browser L0 cross-check (the whole way to L4).
+// RUNBOOK-07 SP8 — looks for an anchor transaction on L0 from the browser.
 //
-// The offline verifier confirms everything EXCEPT that the anchor actually
-// exists on L0 — it punts that to a copy-paste CLI command. But the browser
-// already knows the anchor tx + block. This module closes the gap by querying
-// the Accumulate L0 endpoint DIRECTLY (not through the Infrix node — that's the
-// whole point: confirming the anchor without trusting Infrix).
+// It asks the Accumulate endpoint DIRECTLY, and not through the Infrix node,
+// whether a transaction with the anchor's id exists. The node names that
+// endpoint, and nothing here compares the transaction's payload with the
+// package, so a find gives no level: `infrix verify --l0` does both.
 //
 // Honest by construction:
 //   - Path A: explorer.l0Endpoint → a DIRECT fetch to Accumulate query-tx. If
 //     the endpoint is not CORS-reachable, this fails closed and the receipt
-//     stays L3.
+//     stays as it was.
 //   - We never use evidence.verify (a node-trusting verify) to claim L4.
 
 import { rpcWithDisclosure } from '/lib/spineCommon.js';

@@ -3,9 +3,10 @@
 // NEXUS-REDESIGN-PLAN-2026-05-09 Phase 5: byte-exact mirror of
 // pkg/evidence/portable.go::VerifyPortablePackage. The 10-check
 // matrix runs entirely in the browser without any Infrix-server
-// roundtrip — the user has stepped outside the operator's trust
-// boundary and is verifying directly from the package's
-// self-contained witness.
+// roundtrip. It shows that the package is intact: its hashes match and its
+// parts agree. Whoever changes a package can recompute those hashes, so a pass
+// is not a verification: no signature is checked, no policy is decided again
+// and the anchor is not looked for. `infrix verify` does those.
 //
 // The 10 checks (from VerifyPortablePackage):
 //   1.  Version match

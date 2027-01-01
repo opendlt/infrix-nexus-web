@@ -146,7 +146,7 @@ const failed = { verified: false, nodeTrusted: true };
 // --- ProofReceiptCard: raw artifacts hidden until expanded ---
 {
   const card = RC.buildProofReceiptCard({
-    status: 'verified', summary: 'Proof verified without trusting this node.',
+    status: 'verified', summary: 'Proof verified by infrix verify.',
     state: liveL0, trust: 'No one.',
     artifacts: [{ label: 'receipt hash', value: 'SECRET-RECEIPT-HASH' }],
   }, { showPlain: true });

@@ -51,7 +51,7 @@ export function conditionHolds(state, token) {
 
 // The boolean fields the gate understands (must match uxcopy.AssuranceState).
 const BOOLEAN_FIELDS = Object.freeze({
-  verified: 1, cryptographicallyVerified: 1, l0Verified: 1, replayVerified: 1,
+  verified: 1, intact: 1, cryptographicallyVerified: 1, l0Verified: 1, replayVerified: 1,
   nodeTrusted: 1, witnessQuorumMet: 1, distinctOperatorsMet: 1, operatorAttested: 1,
   disclosureProofVerified: 1, releaseEvidenceVerified: 1, localEmbedded: 1,
 });

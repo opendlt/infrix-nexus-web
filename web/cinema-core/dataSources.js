@@ -258,10 +258,9 @@
         stages.push({ id: 'execution', label: 'System executed', color: AGENT_COLORS.ok });
         if (resp.assurance) {
           const a = resp.assurance;
-          const trust = a.trustsInfrixNode ? 'node-trusted' : 'independent';
           stages.push({
             id: 'proof',
-            label: 'Proof ' + (a.proofLevel || '—') + '/' + (a.governanceLevel || '—') + ' (' + trust + ')',
+            label: 'Proof ' + (a.proofLevel || '—') + '/' + (a.governanceLevel || '—') + ' (' + ns.VERDICT.server + ')',
             color: AGENT_COLORS.ok,
           });
         }

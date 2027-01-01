@@ -6,9 +6,11 @@
 // the Cinema proof mode both render this receipt via components/proofReceiptView.js
 // — one receipt component, two surfaces.
 //
-// The browser portable verifier (lib/portableVerifier.js) is an OFFLINE
-// structural verifier: it never confirms an L0 anchor, so a receipt built from
-// it is honest by construction (l0Verified false, capped below L4).
+// The browser check (lib/portableVerifier.js) shows that a package is intact and
+// nothing more, so a receipt built from it is "partial" and has no level. A
+// receipt of a verdict the node sent says that it is the node's.
+
+import { VERDICT, serverVerdict } from '/lib/verdictText.js';
 
 export const RECEIPT_VERSION = '1';
 
@@ -17,53 +19,39 @@ const isProofLevel = (s) => PROOF_LEVELS.has(String(s || '').trim().toUpperCase(
 const isL4 = (s) => String(s || '').trim().toUpperCase() === 'L4';
 const hasL4 = (s) => String(s || '').toUpperCase().includes('L4');
 
-function checkPassed(checks, names) {
-  for (const c of checks || []) {
-    const n = String(c && c.name ? c.name : '').toLowerCase();
-    if (names.some((x) => n === x || n.includes(x))) return !!c.passed;
-  }
-  return false;
-}
-
 /**
- * buildReceiptFromVerifier builds a receipt from the offline portable-verifier
- * result ({ passed, checks: [{name, passed, detail?, error?}] }).
+ * buildReceiptFromVerifier builds a receipt from the result of the package check
+ * ({ passed, checks: [{name, passed, detail?, error?}] }). It is "partial" and
+ * has no level: a level in opts is not taken, because nothing here earned one.
  * @param {{passed:boolean, checks:Array}} result
  * @param {object} opts subject/artifacts/verification context
  */
 export function buildReceiptFromVerifier(result, opts = {}) {
-  result = result || { passed: false, checks: [] };
-  const checks = result.checks || [];
-  // The offline browser verifier never confirms L0; opts may override when an
-  // L0 endpoint confirmed the anchor out of band.
-  const l0Verified = opts.l0Verified != null ? !!opts.l0Verified : false;
-  const anchored = checkPassed(checks, ['anchor_proof', 'anchor']);
-  const proofLevel = opts.proofLevel || (result.passed ? (l0Verified ? 'L4' : 'L3') : 'L0');
-  const governanceLevel = opts.governanceLevel || '';
-  const label = opts.label || (governanceLevel ? `${proofLevel}/${governanceLevel}` : proofLevel);
-
+  const checks = (result && result.checks) || [];
+  const intact = !!(result && result.passed) && checks.length > 0;
   const warnings = [];
   for (const c of checks) {
     if (c && c.passed === false) warnings.push(`check failed: ${c.name}${c.detail || c.error ? ' — ' + (c.detail || c.error) : ''}`);
   }
-  if (result.passed && !anchored) warnings.push('the bundle is not anchored — offline structural verification only');
+  return receipt({
+    status: intact ? 'partial' : 'failed',
+    summary: intact ? VERDICT.intact : checks.length ? VERDICT.broken : VERDICT.nothing,
+    label: '', nodeTrusted: false, warnings,
+  }, { verifier: 'Nexus package check', ...opts });
+}
 
-  const subjectType = opts.subjectType || (opts.intentId ? 'intent' : 'evidence');
+/** buildReceiptFromServer builds a receipt of a verdict that the node sent: the level it reports is in the sentence, and is not the receipt's own. */
+export function buildReceiptFromServer(level, opts = {}) {
+  return receipt({ status: 'partial', summary: serverVerdict(level), label: VERDICT.server, nodeTrusted: true, warnings: [] }, { verifier: 'the node', ...opts });
+}
 
+function receipt({ status, summary, label, nodeTrusted, warnings }, opts) {
   return {
     version: RECEIPT_VERSION,
-    subject: { type: subjectType, id: opts.subjectId || opts.intentId || opts.evidenceId || '' },
-    summary: result.passed ? 'Verified without trusting the Infrix node.' : 'Verification failed.',
-    status: result.passed ? 'verified' : 'failed',
-    assurance: {
-      proofLevel,
-      governanceLevel,
-      label,
-      nodeTrusted: false,
-      l0Verified,
-      replayVerified: opts.replayVerified != null ? !!opts.replayVerified : false,
-      witnessQuorumVerified: opts.witnessQuorumVerified != null ? !!opts.witnessQuorumVerified : false,
-    },
+    subject: { type: opts.subjectType || (opts.intentId ? 'intent' : 'evidence'), id: opts.subjectId || opts.intentId || opts.evidenceId || '' },
+    summary,
+    status,
+    assurance: { proofLevel: '', governanceLevel: '', label, nodeTrusted, l0Verified: false, replayVerified: false, witnessQuorumVerified: false },
     artifacts: {
       intentId: opts.intentId || '',
       planId: opts.planId || '',
@@ -73,7 +61,7 @@ export function buildReceiptFromVerifier(result, opts = {}) {
     },
     verification: {
       verifiedAt: opts.verifiedAt || '',
-      verifier: opts.verifier || 'Nexus offline verifier',
+      verifier: opts.verifier || '',
       command: opts.command || '',
       network: opts.network || '',
     },
@@ -109,6 +97,13 @@ export function validateReceipt(r) {
   return errs;
 }
 
+/** trustText says whom a receipt's reader trusts. Only a receipt that says "verified" may say nobody. */
+function trustText(r) {
+  const a = (r && r.assurance) || {};
+  if (a.nodeTrusted !== false) return VERDICT.server;
+  return r.status === 'verified' ? 'no node trust required' : VERDICT.notShown;
+}
+
 /** receiptBadges maps a receipt to the shared UI badge set. */
 export function receiptBadges(r) {
   const a = (r && r.assurance) || {};
@@ -117,7 +112,7 @@ export function receiptBadges(r) {
     status: r ? r.status : 'failed',
     assurance: a.label || '(none)',
     badges: [
-      { name: 'node trust', text: 'no node trust required', on: !(a.nodeTrusted == null ? true : a.nodeTrusted) },
+      { name: 'node trust', text: trustText(r), on: !!r && r.status === 'verified' && a.nodeTrusted === false },
       { name: 'L0', text: a.l0Verified ? `confirmed${net ? ' on ' + net : ''}` : 'not checked (offline)', on: !!a.l0Verified },
       { name: 'replay', text: a.replayVerified ? 'reproduced' : 'not reproduced', on: !!a.replayVerified },
       { name: 'witness', text: a.witnessQuorumVerified ? 'verified' : 'not required', on: !!a.witnessQuorumVerified },
@@ -127,13 +122,13 @@ export function receiptBadges(r) {
 
 /** renderReceiptText renders the friendly text form (parity with the CLI). */
 export function renderReceiptText(r) {
-  const head = r.status === 'verified' ? 'VERIFIED' : r.status === 'partial' ? 'PARTIALLY VERIFIED' : 'NOT VERIFIED';
+  const head = r.status === 'verified' ? 'VERIFIED' : r.status === 'partial' ? VERDICT.partialHeadline : 'NOT VERIFIED';
   const a = r.assurance || {};
   const net = r.verification && r.verification.network;
   const lines = [
     head, '',
     `Assurance: ${a.label || '(none)'}`,
-    `Trusts Infrix node: ${a.nodeTrusted ? 'yes' : 'no'}`,
+    `Trusts Infrix node: ${a.nodeTrusted ? 'yes' : r.status === 'verified' ? 'no' : 'not shown by this check'}`,
     `L0 anchor: ${a.l0Verified ? `confirmed${net ? ' on ' + net : ''}` : 'not checked (offline)'}`,
     `Replay: ${a.replayVerified ? 'reproduced' : 'not reproduced'}`,
     `Witness quorum: ${a.witnessQuorumVerified ? 'verified' : 'not required'}`,

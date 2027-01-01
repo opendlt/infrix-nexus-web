@@ -6,6 +6,8 @@
 // tied to a real verifier verdict or a clearly labeled local learning step —
 // the browser indexes nothing and runs no command.
 
+import { VERDICT } from '/lib/verdictText.js';
+
 let _data = null;
 
 /** setQuestData injects the data (used by the no-browser smoke test). */
@@ -72,8 +74,8 @@ export function proofBadge(rc = receipt()) {
   if (rc.learning || !rc.proof) return { label: 'Learned (local)', tone: 'info', proof: false };
   if (!rc.proof.verified) return { label: 'Not verified', tone: 'negative', proof: true };
   const level = rc.proof.proofLevel || 'verified';
-  if (rc.proof.l0Verified) return { label: level + ' — live L0 confirmed', tone: 'positive', proof: true };
-  return { label: level + ' — locally verified', tone: 'positive', proof: true };
+  if (rc.proof.l0Verified) return { label: level + ' — live L0 confirmed, ' + VERDICT.server, tone: 'positive', proof: true };
+  return { label: level + ' — ' + VERDICT.server, tone: 'positive', proof: true };
 }
 
 /** whyItMatters returns the encouraging "show me why this matters" copy. */

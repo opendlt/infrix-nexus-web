@@ -34,8 +34,16 @@ test('the receipt is better than a block explorer: it discloses and is verifiabl
   assert.ok(r.downloadBundle && r.embedWidget, 'offers a download bundle and an embed widget');
 });
 
-test('a local receipt never claims L0/L4', () => {
+test('a local receipt claims L4 only of its own network, and names the pin that checks it', () => {
   const r = m.receipt();
   assert.equal(r.l0Verified, false, 'no L0 confirmation on a local run');
-  assert.ok(!String(r.assuranceLevel).toUpperCase().includes('L4'), 'no L4 on a local run');
+  assert.equal(r.assuranceLevel, 'L4/G2');
+  for (const [name, changed] of Object.entries({
+    'an L0 confirmation': { l0Verified: true },
+    'L4 of no network': { assuranceLabel: 'L4/G2: verified.' },
+    "L4 of Kermit's": { assuranceLabel: 'L4/G2 kermit: verified.' },
+    'no pin to check it by': { independentCommand: 'infrix verify proof.infrix.json' },
+    'the word of the node': { nodeTrusted: true },
+  })) assert.equal(m.isHonestReceipt({ ...r, ...changed }), false, name);
+  assert.equal(m.isHonestReceipt({ ...r, network: 'kermit', assuranceLabel: 'L4/G2 kermit: verified.', l0Verified: true }), true);
 });

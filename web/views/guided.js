@@ -10,7 +10,7 @@
 //
 // Guided mode answers "what do you want to do?" in plain language. EVERY flow
 // ends with a link into the matching expert surface — guided never traps the
-// user. Assurance language is capped honestly (see lib/guidedAssurance.js):
+// user. What a verdict may say is in lib/verdictText.js:
 // nothing is called L4 unless the L0 anchor was confirmed.
 //
 // This module is deliberately self-contained (it imports only the pure
@@ -18,7 +18,8 @@
 // synchronously and stays import-safe under the node smoke tests.
 
 import { verifyExportedFile } from '/lib/verifyExport.js';
-import { assuranceSummary, PLAIN } from '/lib/guidedAssurance.js';
+import { assuranceSummary } from '/lib/guidedAssurance.js';
+import { VERDICT } from '/lib/verdictText.js';
 import { mountLearnPanel } from '/lib/learnPanels.js';
 import { governedSubmitParams, escrowSettlementParams, submittedIntentId } from '/lib/submitContract.js';
 
@@ -138,7 +139,7 @@ function renderEscrow(shell) {
   seg.appendChild(localBtn);
   seg.appendChild(kermitBtn);
   modeRow.appendChild(seg);
-  const modeNote = el('p', 'guided-note', 'Local demo is deterministic and offline (caps at L3 — no L0 claim).');
+  const modeNote = el('p', 'guided-note', 'Local demo is deterministic and offline (its proof reaches L3 in infrix verify, with no L0 claim).');
   modeRow.appendChild(modeNote);
   form.appendChild(modeRow);
 
@@ -146,7 +147,7 @@ function renderEscrow(shell) {
   localBtn.addEventListener('click', () => {
     chosenMode = 'local';
     localBtn.classList.add('active'); kermitBtn.classList.remove('active');
-    modeNote.textContent = 'Local demo is deterministic and offline (caps at L3 — no L0 claim).';
+    modeNote.textContent = 'Local demo is deterministic and offline (its proof reaches L3 in infrix verify, with no L0 claim).';
   });
   kermitBtn.addEventListener('click', () => {
     chosenMode = 'kermit';
@@ -236,11 +237,11 @@ function renderEscrowResult(result, intentId, mode, status) {
   receipt.appendChild(kv('Intent', intentId));
   receipt.appendChild(kv('Result', parked ? 'awaiting approval' : (status || 'submitted')));
   if (mode === 'kermit') {
-    receipt.appendChild(kv('Assurance', 'L4/G2 when the live L0 anchor confirms'));
+    receipt.appendChild(kv('Assurance', 'up to L4/G2, when infrix verify confirms the anchor on L0'));
   } else {
-    receipt.appendChild(kv('Assurance', PLAIN.structurallyValidNotL4 + ' (L3, local demo)'));
+    receipt.appendChild(kv('Assurance', 'local demo: ' + VERDICT.noLevel));
   }
-  receipt.appendChild(kv('Node trust', PLAIN.noNodeTrust));
+  receipt.appendChild(kv('Node trust', 'this page shows what the node reports; run infrix verify to check it yourself'));
   result.appendChild(receipt);
 
   // Next-step buttons.
@@ -253,7 +254,7 @@ function renderEscrowResult(result, intentId, mode, status) {
 
 // ---- Guided verify ----
 function renderVerify(shell) {
-  shell.appendChild(flowHead('Verify a proof', 'Check a proof here in your browser — ' + PLAIN.noNodeTrust + '.', 'proof'));
+  shell.appendChild(flowHead('Verify a proof', 'Check here in your browser that a proof package is intact. Run infrix verify to verify it.', 'proof'));
 
   const drop = el('div', 'guided-drop');
   drop.appendChild(el('p', 'guided-drop-hint', 'Drag a proof file here, paste its JSON below, or use the bundled sample.'));
@@ -326,9 +327,9 @@ function renderVerifyResult(result, r) {
   const s = assuranceSummary(r);
   result.replaceChildren();
 
-  const verdict = el('div', 'guided-verdict guided-verdict-' + (r && r.passed ? 'pass' : 'fail'));
-  verdict.appendChild(el('strong', null, r && r.passed ? 'Proof verified' : 'Not verified'));
-  verdict.appendChild(el('span', 'guided-verdict-level', s.headline));
+  const verdict = el('div', 'guided-verdict guided-verdict-' + (s.intact ? 'pass' : 'fail'));
+  verdict.appendChild(el('strong', null, s.headline));
+  verdict.appendChild(el('span', 'guided-verdict-level', s.level));
   result.appendChild(verdict);
 
   result.appendChild(el('p', 'guided-assurance', s.detail));
@@ -420,7 +421,7 @@ function renderInspectResult(result, id, graph, proof, policy, approvals) {
   if (proof && proof.summary) {
     proofMsg = 'Evidence ' + (proof.evidenceId || '') + ' — ' + (proof.summary.passedChecks || 0) + '/' + (proof.summary.checks || 0) + ' checks pass.';
   }
-  result.appendChild(section('What proof backs it', proofMsg + ' This is offline assurance — ' + PLAIN.l0NotChecked + '.'));
+  result.appendChild(section('What proof backs it', proofMsg + ' That is ' + VERDICT.server + '; run infrix verify to check it yourself.'));
 
   const actions = el('div', 'guided-actions');
   actions.appendChild(link('#/execute/' + id + '/replay', 'Watch the replay', 'guided-secondary'));

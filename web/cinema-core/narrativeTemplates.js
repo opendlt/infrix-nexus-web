@@ -61,9 +61,9 @@
       case 'outcome': return c.status === 'failed' ? 'No outcome was committed.' : 'The outcome was committed.';
       case 'evidence': return 'Infrix produced an evidence bundle.';
       case 'anchor': return c.anchored
-        ? 'The evidence commitment was confirmed on Accumulate L0.'
+        ? ns.VERDICT.anchorNamed
         : 'Evidence is sealed locally; no L0 confirmation is present in this bundle.';
-      case 'witness': return c.witnessed ? 'Independent witnesses co-signed the outcome.' : 'No independent witnesses are present in this bundle.';
+      case 'witness': return c.witnessed ? ns.VERDICT.witnessNamed : 'No independent witnesses are present in this bundle.';
       case 'disclosure': return 'A selective disclosure was exercised.';
       default: return c.label;
     }
@@ -86,9 +86,9 @@
         : ('The result was recorded as "' + c.label + '".');
       case 'evidence': return 'It binds the plan, the outcome, the policy decision, and the proof material.';
       case 'anchor': return c.anchored
-        ? ('Anchored at block ' + c.block + ' — independently verifiable.')
+        ? ns.VERDICT.anchorBlock(c.block)
         : 'The commitment can be confirmed later by anchoring it to L0.';
-      case 'witness': return c.witnessed ? 'Each witness independently re-derived and signed the outcome.' : 'Add witnesses to raise assurance above L0.';
+      case 'witness': return c.witnessed ? ns.VERDICT.witnessNote : 'Add witnesses to raise assurance above L0.';
       case 'disclosure': return 'Only the disclosed fields are visible; the rest stay redacted.';
       default: return '';
     }

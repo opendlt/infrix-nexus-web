@@ -94,7 +94,7 @@
       {
         "aspect": "Assurance ceiling",
         "source": "depends on the chain's finality",
-        "infrix": "L3 locally; L4 with a live Accumulate L0 anchor confirmation (never claimed without it)"
+        "infrix": "L4 with a live Accumulate L0 anchor confirmation, or with the pin of the network that anchored it; without either the proof is intact and not verified"
       }
     ],
     "costComparison": [
@@ -138,7 +138,7 @@
         "about": "infrix"
       },
       {
-        "text": "A governed run produces a portable proof story; locally it reaches L3, and a live Accumulate L0 anchor on Kermit raises it to L4.",
+        "text": "A governed run produces a portable proof story; locally it is verified against the pin of the run's own network, and on Kermit against a live Accumulate L0 anchor.",
         "backedBy": "anchor",
         "about": "infrix"
       },
@@ -167,7 +167,7 @@
     "infrixTrustModel": [
       "The producing node is never trusted: a proof is re-verified from its own bytes.",
       "Authority is governed key pages with policy-gated, signed approvals.",
-      "A live Accumulate L0 anchor confirmation raises a local L3 proof to L4 (never claimed without it).",
+      "A proof is verified only against something outside it: a live Accumulate L0 anchor confirmation, or a pin of the network that anchored it.",
       "Selective disclosure reveals only the fields a policy authorizes; the rest stays encrypted.",
       "Independent witnesses can attest an outcome, so no single node is an authority on it."
     ],

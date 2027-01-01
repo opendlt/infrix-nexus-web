@@ -10,6 +10,7 @@
 // receipt does not back.
 
 import { receiptBadges, validateReceipt } from '/lib/proofReceipt.js';
+import { VERDICT } from '/lib/verdictText.js';
 
 function elt(tag, cls, text) {
   const n = document.createElement(tag);
@@ -19,7 +20,7 @@ function elt(tag, cls, text) {
 }
 
 function statusHeadline(status) {
-  return status === 'verified' ? 'VERIFIED' : status === 'partial' ? 'PARTIALLY VERIFIED' : 'NOT VERIFIED';
+  return status === 'verified' ? 'VERIFIED' : status === 'partial' ? VERDICT.partialHeadline : 'NOT VERIFIED';
 }
 
 // adoption-11 — plain-language explanations for the trust badges and the
@@ -27,13 +28,14 @@ function statusHeadline(status) {
 // terms (L4/G2, replay, witness) in place. Kept inline (no extra import) so the
 // shared component stays self-contained for embedders.
 const BADGE_HELP = Object.freeze({
-  'node trust': 'No node trust required: the proof is verified by maths anyone can re-run, not by trusting the node that produced it.',
-  L0: 'L0 (Accumulate): whether the anchor was confirmed against Accumulate L0. Confirmed = durable beyond Infrix and reaches L4; not checked = offline, caps at L3.',
+  'node trust': 'Node trust: whom this result rests on. A verified proof is checked by maths anyone can re-run, and not by trusting the node that produced it.',
+  L0: 'L0 (Accumulate): whether the anchor was confirmed against Accumulate L0. Confirmed = durable beyond Infrix and reaches L4; not checked = offline.',
   replay: 'Replay: whether the recorded steps were independently re-run and reproduced the same outcome.',
   witness: 'Witness: whether an independent quorum of operators co-signed this proof (not required for a valid proof).',
 });
 
 function explainAssurance(label, a) {
+  if (!a.proofLevel) return VERDICT.noLevel + '.';
   const level = String(label || '').toUpperCase();
   const proof = a.l0Verified
     ? 'L4 — the anchor is confirmed against Accumulate L0 (durable, neutral).'

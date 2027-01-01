@@ -8,10 +8,13 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
+import { register } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.resolve(here, '..');
+
+register(pathToFileURL(path.join(here, '_resolve_lib.mjs')).href);
 
 const q = await import(pathToFileURL(path.join(webRoot, 'lib', 'quests.js')).href);
 const fixture = JSON.parse(fs.readFileSync(path.join(webRoot, 'testdata', 'quests.fixture.json'), 'utf8'));
@@ -43,7 +46,7 @@ test('a local proof receipt is an honest L3 — verified, no node trust, never L
 test('proofBadge never mints L4 / "Fully verified" for a local proof', () => {
   const badge = q.proofBadge();
   assert.ok(!/L4|fully verified/i.test(badge.label), `badge must not overclaim: ${badge.label}`);
-  assert.ok(/locally verified|live L0/i.test(badge.label), 'badge states the honest scope');
+  assert.ok(/the node's own check/.test(badge.label), 'badge states the honest scope');
 });
 
 test('a learning mission is not reported as a verified proof', () => {

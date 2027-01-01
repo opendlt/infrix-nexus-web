@@ -19,8 +19,8 @@
         "title": "Regulated escrow — proof receipt",
         "network": "local",
         "plainSummary": "An escrow released funds only after the buyer approved, a regulator could view the invoice, and two operators witnessed it. This receipt lets anyone re-check that outcome without trusting the Infrix node.",
-        "assuranceLevel": "L3 / G2",
-        "assuranceLabel": "Locally verified (L3 / G2). Live L0 not checked; the node is never trusted.",
+        "assuranceLevel": "L4/G2",
+        "assuranceLabel": "L4/G2 local-embedded: verified against the run's own in-process Accumulate network, with the pin the run wrote. Kermit was not checked; the node is never trusted.",
         "verified": true,
         "l0Verified": false,
         "nodeTrusted": false,
@@ -31,11 +31,11 @@
           "The proof's integrity is recomputed offline — the node asserts nothing the verifier did not confirm."
         ],
         "whatNotVerified": [
-          "The Accumulate L0 anchor (L4) — a local run never confirms it; run on Kermit for L0 confirmation.",
+          "An anchor on Accumulate's public network: a local run never writes one. Run on Kermit and pass --l0 to confirm it there.",
           "The witness quorum (two independent operators) — verified on Kermit with registered witnesses, deferred on a local run."
         ],
-        "independentCommand": "infrix verify ./regulated-escrow.share.json",
-        "l0AnchorStatus": "Not checked on this local run. On Kermit the anchor is confirmed against Accumulate L0 for L4.",
+        "independentCommand": "infrix scenario verify-story regulated-escrow.share.infrixstory.bundle.json --l0-pin \u003crun\u003e/pin.local-embedded.json",
+        "l0AnchorStatus": "Confirmed on the run's own in-process Accumulate network, under its pin. Not written to Kermit by this local run.",
         "witnessStatus": "Deferred: a Kermit run with registered witnesses proves the two-operator quorum.",
         "cinemaReplay": "cinema/regulated-escrow.replay.json",
         "downloadBundle": "regulated-escrow.share.infrixstory.bundle.json",
@@ -62,9 +62,9 @@
         "points": [
           "Run the verifier on the bundle; it re-derives the result from sealed evidence.",
           "Assurance always comes from the verifier (Source = verifykit), never from the node.",
-          "A local run proves L3 / G2; it is honest that the L0 anchor (L4) was not checked."
+          "A local run is verified with the pin it writes (L4/G2 local-embedded). With no pin and no L0 endpoint a package is intact and not verified."
         ],
-        "command": "infrix verify ./my-escrow.share.json"
+        "command": "infrix app verify --name my-escrow --l0-pin .infrixapp/my-escrow/runs/run-1/pin.local-embedded.json"
       },
       {
         "id": "l0-anchor",
@@ -72,7 +72,7 @@
         "body": "Accumulate is the L0 that anchors a proof. When you run on Kermit, the proof's root is written to Accumulate L0, so the anchor is an on-chain fact (L4) — not something our node asserts.",
         "points": [
           "The verifier confirms the anchor directly against Accumulate L0, bypassing the node.",
-          "L4 is reached only with a live Accumulate L0 anchor confirmation; local runs stay below it.",
+          "L4 on Kermit is reached only when Accumulate itself confirms the anchor; a local run's L4 is its own network's and says so.",
           "Tampering with the bundle breaks the anchor binding the verifier checks."
         ],
         "command": ""
@@ -132,10 +132,10 @@
       },
       {
         "id": "l3-not-l4",
-        "title": "Local L3 proof ≠ L4",
-        "weDoNotClaim": "A local run produces an L4 proof.",
-        "honest": "A local run proves cryptographic structure and governance (L3 / G2). It is not L4: L4 requires confirming the anchor on Accumulate L0, which a local run never does. The verifier caps a local run below L4 and discloses what was deferred.",
-        "why": "L4 is an on-chain fact, not a local computation. Only a live Accumulate L0 anchor confirmation earns it, and the verifier — never the node — decides."
+        "title": "Local proof ≠ L4 on Kermit",
+        "weDoNotClaim": "A local run's proof shows anything about Accumulate's public network.",
+        "honest": "A local run executes on its own in-process Accumulate network. Verified with the pin that run writes, its proof reaches L4/G2 local-embedded, against that network and no other. Without the pin the package is intact and not verified. L4 on Kermit needs the anchor confirmed on Kermit.",
+        "why": "An anchor on a public network is a fact anybody can look up. A local run's network ends with the run, so its proof carries the network's name, and the verifier, never the node, decides the level."
       },
       {
         "id": "metamask-sdk-not-pass",

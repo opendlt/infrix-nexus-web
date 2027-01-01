@@ -5,6 +5,7 @@
 // through a connected agent server (which produces a REAL proof), and verifies a
 // shared proof story entirely in the browser.
 
+import { VERDICT } from '/lib/verdictText.js';
 import {
   TEMPLATE_SUMMARIES, ENTRY_CHOICES, templateById, assurancePreview,
 } from '/lib/scenarioBuilder.js';
@@ -181,7 +182,7 @@ function renderRunStory(host, resp) {
   card.appendChild(el('div', 'scenario-result-summary', resp.summary || (resp.ok ? 'done' : 'failed')));
   if (resp.assurance) {
     card.appendChild(el('div', 'scenario-assurance',
-      `assurance: ${resp.assurance.proofLevel}/${resp.assurance.governanceLevel} · ${resp.assurance.trustsInfrixNode ? 'node-trusted' : 'independently verified'}`));
+      `assurance: ${resp.assurance.proofLevel}/${resp.assurance.governanceLevel} · ${VERDICT.server}`));
   }
   (resp.artifacts || []).forEach((a) => {
     if (a.command) card.appendChild(el('code', 'scenario-artifact-cmd', a.command));
@@ -206,9 +207,9 @@ function renderVerify(host, bundle, res) {
   const card = el('div', 'scenario-result-card ' + (res.ok ? 'scenario-ok' : 'scenario-fail'));
 
   card.appendChild(el('div', 'scenario-result-summary',
-    res.ok ? 'Story VERIFIED — ' + (story.title || story.storyId) : 'Story FAILED verification'));
+    res.ok ? 'Story intact — ' + (story.title || story.storyId) : 'Story not intact'));
   card.appendChild(el('div', 'scenario-assurance',
-    `assurance: ${a.proofLevel || '—'}/${a.governanceLevel || '—'} · verified: ${a.verified} · ${a.trustsInfrixNode ? 'node-trusted' : 'independently verified'}`));
+    `assurance: ${a.proofLevel || '—'}/${a.governanceLevel || '—'} · verified: ${a.verified} · ${VERDICT.story}`));
 
   // receipt appears
   const receiptText = decodeFile(bundle, 'receipt');

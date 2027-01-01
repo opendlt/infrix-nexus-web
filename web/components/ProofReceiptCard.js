@@ -5,6 +5,7 @@
 // Layer-3 disclosure. It is the canonical card the prove view and Cinema proof
 // mode render, built from the same registry as every other surface.
 
+import { VERDICT } from '/lib/verdictText.js';
 import { elt, setAttrs } from '/lib/uxDom.js';
 import { COLOR_ROLE_VARS } from '/lib/uxLabels.js';
 import { buildAssuranceBadgeRow } from '/components/AssuranceBadge.js';
@@ -12,7 +13,7 @@ import { buildTechnicalDetails } from '/components/TechnicalDetails.js';
 
 const STATUS_META = {
   verified: { role: 'positive', headline: 'VERIFIED' },
-  partial: { role: 'caution', headline: 'PARTIALLY VERIFIED' },
+  partial: { role: 'caution', headline: VERDICT.partialHeadline },
   failed: { role: 'negative', headline: 'NOT VERIFIED' },
 };
 

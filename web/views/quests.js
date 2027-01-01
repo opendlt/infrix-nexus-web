@@ -6,6 +6,7 @@
 // default. Encouraging, direct, no lore. Every badge is tied to a real verifier
 // verdict or a clearly labeled local learning step.
 
+import { VERDICT } from '/lib/verdictText.js';
 import { elt, setAttrs } from '/lib/uxDom.js';
 import {
   loadQuests, isLive, trail, receipt, nextQuestId, counts, questById,
@@ -113,7 +114,7 @@ function receiptPanel() {
   if (rc.proof) {
     row('Verified', rc.proof.verified ? 'yes' : 'no');
     row('Proof level', rc.proof.proofLevel || '—');
-    row('Trusts node', rc.proof.trustsNode ? 'yes' : 'no — verified without trusting the node');
+    row('Checked by', VERDICT.server + '; run infrix verify to check it yourself');
     row('Live L0', rc.proof.l0Verified ? 'confirmed' : 'not checked (local)');
   } else {
     row('Type', 'local learning step (no proof claimed)');

@@ -80,10 +80,10 @@
       },
       {
         "id": "l3-not-l4",
-        "title": "Local L3 proof ≠ L4",
-        "weDoNotClaim": "A local run produces an L4 proof.",
-        "honest": "A local run proves cryptographic structure and governance (L3 / G2). It is not L4: L4 requires confirming the anchor on Accumulate L0, which a local run never does. The verifier caps a local run below L4 and discloses what was deferred.",
-        "why": "L4 is an on-chain fact, not a local computation. Only a live Accumulate L0 anchor confirmation earns it, and the verifier — never the node — decides."
+        "title": "Local proof ≠ L4 on Kermit",
+        "weDoNotClaim": "A local run's proof shows anything about Accumulate's public network.",
+        "honest": "A local run executes on its own in-process Accumulate network. Verified with the pin that run writes, its proof reaches L4/G2 local-embedded, against that network and no other. Without the pin the package is intact and not verified. L4 on Kermit needs the anchor confirmed on Kermit.",
+        "why": "An anchor on a public network is a fact anybody can look up. A local run's network ends with the run, so its proof carries the network's name, and the verifier, never the node, decides the level."
       },
       {
         "id": "metamask-sdk-not-pass",

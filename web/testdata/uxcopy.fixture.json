@@ -2,7 +2,7 @@
   "_generatedBy": "infrix uxcopy generate",
   "_source": "pkg/uxcopy",
   "_schemaVersion": 1,
-  "_contentSha256": "9c08c6a4496ce466214bc657c234bb31ec2f6ff3bca3852d9b71163093240343",
+  "_contentSha256": "9ff749bee0ce13ed0dac2a63c97e420a015038404813664e357408e094db5bec",
   "version": "1",
   "labels": [
     {
@@ -60,6 +60,16 @@
       "short": "Distinct operators met",
       "plain": "The confirmations came from genuinely separate operators, not one party.",
       "technical": "Valid witnesses span the required number of DISTINCT independent operators."
+    },
+    {
+      "id": "assurance.intact",
+      "category": "assurance",
+      "short": "Intact, not verified",
+      "plain": "The hashes match and the parts agree, but nothing outside the package was checked.",
+      "technical": "No check failed and no credited level rests on a pin or an L0 endpoint the verifier was given. Anybody can write such a package.",
+      "neverUseWhen": [
+        "verified=true"
+      ]
     },
     {
       "id": "assurance.live_l0",
@@ -1154,6 +1164,13 @@
       "technical": "error_code: PROOF_MALFORMED"
     },
     {
+      "id": "error.PROOF_NOTHING_PROVEN",
+      "category": "error",
+      "short": "The package is intact, and nothing outside it was checked",
+      "plain": "The hashes match and the parts agree. Whoever wrote the package chose all of them, so that alone proves nothing: anybody can write such a package.",
+      "technical": "error_code: PROOF_NOTHING_PROVEN"
+    },
+    {
       "id": "error.PROOF_NOT_VERIFIED",
       "category": "error",
       "short": "The proof did not verify",
@@ -1600,6 +1617,13 @@
       "short": "The node answers no state-mirror read",
       "plain": "No operator-capability check is wired on this node, so the state-mirror status answers no one.",
       "technical": "error_code: STATEMIRROR_UNAVAILABLE"
+    },
+    {
+      "id": "error.STATE_HEIGHT_NOT_HELD",
+      "category": "error",
+      "short": "The state at that block is not held",
+      "plain": "The node holds the committed state at its current block alone, and the read named another block; ask with no height, and read the block the answer names.",
+      "technical": "error_code: STATE_HEIGHT_NOT_HELD"
     },
     {
       "id": "error.SUBMISSION_OUTCOME_UNKNOWN",
@@ -2427,6 +2451,7 @@
       "colorRole": "positive",
       "screenReader": "Cryptographically verified: all cryptographic bindings checked.",
       "allowedConditions": [
+        "verified=true",
         "cryptographicallyVerified=true"
       ],
       "disallowedConditions": []
@@ -2457,6 +2482,22 @@
         "witnessQuorumMet=true"
       ],
       "disallowedConditions": []
+    },
+    {
+      "id": "assurance.intact",
+      "short": "Intact, not verified",
+      "plain": "The hashes match and the parts agree, but nothing outside the package was checked.",
+      "technical": "No check failed and no credited level rests on a pin or an L0 endpoint the verifier was given. Anybody can write such a package.",
+      "icon": "package",
+      "colorRole": "caution",
+      "screenReader": "Intact, not verified: the hashes match and the parts agree, but nothing outside the package was checked.",
+      "allowedConditions": [
+        "intact=true",
+        "verified=false"
+      ],
+      "disallowedConditions": [
+        "verified=true"
+      ]
     },
     {
       "id": "assurance.live_l0",
@@ -2514,6 +2555,7 @@
       "colorRole": "info",
       "screenReader": "No node trust required: the proof is verifiable without trusting the node.",
       "allowedConditions": [
+        "verified=true",
         "nodeTrusted=false"
       ],
       "disallowedConditions": [
@@ -2529,6 +2571,7 @@
       "colorRole": "info",
       "screenReader": "Offline verified: cryptographic bindings checked offline; L0 not confirmed.",
       "allowedConditions": [
+        "verified=true",
         "cryptographicallyVerified=true",
         "l0Verified=false"
       ],
@@ -2569,6 +2612,7 @@
       "colorRole": "positive",
       "screenReader": "Replay matched: re-execution reproduced the recorded outcome.",
       "allowedConditions": [
+        "verified=true",
         "replayVerified=true"
       ],
       "disallowedConditions": []
@@ -4845,7 +4889,7 @@
         },
         {
           "label": "Inspect it",
-          "command": "infrix verify \u003cbundle\u003e",
+          "command": "infrix verify \u003cbundle\u003e --require L0",
           "safeToRun": true
         }
       ],
@@ -4853,13 +4897,37 @@
       "technical": "error_code: PROOF_MALFORMED"
     },
     {
+      "code": "PROOF_NOTHING_PROVEN",
+      "title": "The package is intact, and nothing outside it was checked",
+      "plainMeaning": "The hashes match and the parts agree. Whoever wrote the package chose all of them, so that alone proves nothing: anybody can write such a package.",
+      "fixes": [
+        {
+          "label": "Read the anchor from Accumulate",
+          "command": "infrix verify \u003cbundle.infrix.json\u003e --l0 kermit",
+          "safeToRun": true
+        },
+        {
+          "label": "Check the package's Accumulate proofs against a pin you hold (a local run writes its own beside its bundle)",
+          "command": "infrix verify \u003cbundle.infrix.json\u003e --l0-pin \u003cpin file\u003e",
+          "safeToRun": true
+        },
+        {
+          "label": "Accept an intact package that is not verified",
+          "command": "infrix verify \u003cbundle.infrix.json\u003e --require L0",
+          "safeToRun": true
+        }
+      ],
+      "docs": "docs/errors/proofs.md",
+      "technical": "error_code: PROOF_NOTHING_PROVEN"
+    },
+    {
       "code": "PROOF_NOT_VERIFIED",
       "title": "The proof did not verify",
       "plainMeaning": "A proof / evidence package did not pass verification (a check failed or the package is not what it claims).",
       "fixes": [
         {
-          "label": "Re-verify and read the failing check",
-          "command": "infrix verify \u003cbundle.infrix.json\u003e --json",
+          "label": "Re-verify with the same --l0-pin (or --l0) and read the failing check",
+          "command": "infrix verify \u003cbundle.infrix.json\u003e --l0-pin \u003cpin file\u003e --json",
           "safeToRun": true
         },
         {
@@ -4879,7 +4947,7 @@
       "fixes": [
         {
           "label": "Supply a witness registry mapping witnesses to operators",
-          "command": "infrix verify \u003cbundle\u003e --witness-registry \u003cfile\u003e",
+          "command": "infrix verify \u003cbundle\u003e --l0 kermit --witness-registry \u003cfile\u003e",
           "safeToRun": true
         }
       ],
@@ -5229,7 +5297,7 @@
       "fixes": [
         {
           "label": "Re-verify the bundle and read the honest verdict",
-          "command": "infrix verify \u003cbundle.infrix.json\u003e --json",
+          "command": "infrix verify \u003cbundle.infrix.json\u003e --l0-pin \u003cpin file\u003e --json",
           "safeToRun": true
         },
         {
@@ -5736,6 +5804,19 @@
       ],
       "docs": "docs/errors/state-mirror-door.md",
       "technical": "error_code: STATEMIRROR_UNAVAILABLE"
+    },
+    {
+      "code": "STATE_HEIGHT_NOT_HELD",
+      "title": "The state at that block is not held",
+      "plainMeaning": "The node holds the committed state at its current block alone, and the read named another block; ask with no height, and read the block the answer names.",
+      "fixes": [
+        {
+          "label": "Read the message and the summary, correct what they name, and ask again.",
+          "safeToRun": false
+        }
+      ],
+      "docs": "docs/errors/api-v4.md",
+      "technical": "error_code: STATE_HEIGHT_NOT_HELD"
     },
     {
       "code": "SUBMISSION_OUTCOME_UNKNOWN",

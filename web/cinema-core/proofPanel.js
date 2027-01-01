@@ -20,7 +20,7 @@
     ['outcome', 'Outcome', 'The committed result.'],
     ['evidence', 'Evidence', 'The portable evidence bundle.'],
     ['anchor', 'Anchor', 'The Accumulate L0 anchor.'],
-    ['witness', 'Witness', 'Independent witness co-signatures.'],
+    ['witness', 'Witness', 'Witness signatures in the bundle.'],
     ['replay', 'Replay', 'Deterministic re-execution.'],
   ];
 
@@ -61,7 +61,7 @@
       head.appendChild(title);
       const sub = document.createElement('p');
       sub.className = 'cinema-proof-sub';
-      sub.textContent = 'Verified from the bundle — no trust in the serving node required where an anchor or replay is present.';
+      sub.textContent = ns.VERDICT.panel;
       head.appendChild(sub);
       wrap.appendChild(head);
 

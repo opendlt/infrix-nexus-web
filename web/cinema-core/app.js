@@ -312,14 +312,11 @@
       import('/lib/proofReceipt.js'),
       import('/components/proofReceiptView.js'),
     ]).then(([rl, rv]) => {
-      const govMatch = String((proof.assurance && proof.assurance.label) || '').match(/G\d/);
       const anchor = proof.anchor || {};
-      const receipt = rl.buildReceiptFromVerifier({ passed: true, checks: [] }, {
+      // this viewer checks nothing: the label is the node's
+      const receipt = rl.buildReceiptFromServer((proof.assurance && proof.assurance.label) || '', {
         subjectType: 'evidence',
-        governanceLevel: govMatch ? govMatch[0] : '',
         anchorTx: String(anchor.txHash || ''),
-        replayVerified: false,
-        verifier: 'Cinema proof viewer',
       });
       const host = document.createElement('div');
       host.className = 'cinema-receipt-host';

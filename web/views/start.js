@@ -27,7 +27,7 @@ const TASKS = [
   {
     id: 'verify',
     title: 'Verify a proof',
-    value: 'Check a proof here in your browser, without trusting any node.',
+    value: 'Check here in your browser that a proof package is intact.',
     time: '~2 min',
     setup: 'A proof file, or use the bundled sample',
     flow: '#/guided/verify',

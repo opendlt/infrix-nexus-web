@@ -78,7 +78,7 @@ export const CONCEPTS = Object.freeze({
   },
   proof: {
     term: 'Proof',
-    plain: 'A portable package that lets someone else verify the result without trusting this node — checkable offline.',
+    plain: 'A portable package that lets someone else verify the result with infrix verify, offline and without trusting this node.',
     doc: 'docs/learn/04-proof.md',
   },
   anchor: {

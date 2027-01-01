@@ -4,8 +4,10 @@
 // Go-generated fixture (built from pkg/launch.BuildPage, so the browser can
 // never drift from the honest, claim-linted Go content). The launch page mirrors
 // the same rails every surface upholds: assurance comes from the verifier
-// (source === 'verifykit'), the node is never trusted, a local run never reaches
-// L4, and nothing targets mainnet.
+// (source === 'verifykit'), the node is never trusted, a local run names its own
+// network where it states L4, and nothing targets mainnet.
+
+import { isHonestReceipt } from '../../lib/receipt.js';
 
 let _data = null;
 
@@ -47,13 +49,9 @@ export function claimBoundary() { return page().claimBoundary || {}; }
 export function boundaries() { return page().boundaries || []; }
 export function receiptPreview() { return hero().receiptPreview || null; }
 
-/** receiptIsHonest reports whether the previewed receipt respects the rails: its
- *  assurance comes from the verifier and never trusts the node, and a local
- *  receipt never claims L0/L4. Mirrors the Go/SDK guard. */
+/** receiptIsHonest reports whether the previewed receipt respects the rails of
+ *  every receipt Nexus shows (lib/receipt.js). */
 export function receiptIsHonest() {
   const r = receiptPreview();
-  if (!r) return true;
-  if (r.source !== 'verifykit' || r.nodeTrusted !== false) return false;
-  if (r.network === 'local' && (r.l0Verified || String(r.assuranceLevel).toUpperCase().includes('L4'))) return false;
-  return true;
+  return !r || isHonestReceipt(r);
 }

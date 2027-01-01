@@ -14,15 +14,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.resolve(here, '..');
 
-// ---- logic (pure ESM, no rewrite needed) ----
-const lib = await import(pathToFileURL(path.join(webRoot, 'lib', 'proofReceipt.js')).href);
+// ---- logic ----
+const lib = await import(pathToFileURL(copyTree('lib/proofReceipt.js')).href);
 
 {
   const r = lib.buildReceiptFromVerifier(
     { passed: true, checks: [{ name: 'anchor_proof', passed: true }] },
     { evidenceId: 'ev-1' },
   );
-  assert.equal(r.status, 'verified');
+  assert.equal(r.status, 'partial');
+  assert.equal(r.assurance.proofLevel, '', 'a package check gives no level');
   assert.equal(r.assurance.l0Verified, false, 'offline verifier never claims L0');
   assert.equal(r.assurance.nodeTrusted, false);
   assert.deepEqual(lib.validateReceipt(r), [], 'offline receipt validates');
@@ -31,7 +32,8 @@ const lib = await import(pathToFileURL(path.join(webRoot, 'lib', 'proofReceipt.j
 
 {
   // Hostile receipt: L4 without L0 must be rejected.
-  const r = lib.buildReceiptFromVerifier({ passed: true, checks: [] }, { proofLevel: 'L4', label: 'L4/G2' });
+  const r = lib.buildReceiptFromVerifier({ passed: true, checks: [{ name: 'version', passed: true }] }, {});
+  Object.assign(r.assurance, { proofLevel: 'L4', label: 'L4/G2' });
   const errs = lib.validateReceipt(r);
   assert.ok(errs.some((e) => /L4 without l0Verified/.test(e)), errs.join('; '));
   console.log('✓ validator rejects L4 without L0');
@@ -41,11 +43,11 @@ const lib = await import(pathToFileURL(path.join(webRoot, 'lib', 'proofReceipt.j
   const r = lib.buildReceiptFromVerifier({ passed: true, checks: [{ name: 'anchor_proof', passed: true }] }, {});
   const b = lib.receiptBadges(r);
   const byName = Object.fromEntries(b.badges.map((x) => [x.name, x]));
-  assert.equal(byName['node trust'].on, true, 'no node trust required');
+  assert.equal(byName['node trust'].on, false, 'a package check does not show that no node is trusted');
   assert.equal(byName['L0'].on, false, 'offline L0 badge off');
   const text = lib.renderReceiptText(r);
-  assert.match(text, /VERIFIED/);
-  assert.match(text, /Trusts Infrix node: no/);
+  assert.match(text, /^PARTLY CHECKED/);
+  assert.match(text, /Trusts Infrix node: not shown/);
   console.log('✓ badge + text mapping are honest');
 }
 
@@ -107,7 +109,7 @@ const comp = await import(pathToFileURL(copyTree('components/proofReceiptView.js
   const card = host.collect('proof-receipt')[0];
   assert.ok(card, 'card mounted');
   const status = card.collect('proof-receipt-status')[0];
-  assert.match(status.textContent, /VERIFIED/);
+  assert.equal(status.textContent, 'PARTLY CHECKED');
   const badges = card.collect('proof-receipt-badge');
   assert.equal(badges.length, 4, 'four trust badges');
 

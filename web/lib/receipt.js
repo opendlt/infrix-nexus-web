@@ -43,11 +43,15 @@ export async function loadReceipt(liveUrl = '/v1/receipt/context', fixtureUrl = 
 export function isLive() { return !!getReceiptData()._live; }
 export function receipt() { return getReceiptData().receipt || {}; }
 
-/** receiptIsHonest mirrors the Go/SDK guard: assurance from the verifier, node
- *  never trusted, and a local receipt never claims L0/L4. */
-export function receiptIsHonest() {
-  const r = receipt();
+/** receiptIsHonest says whether the loaded receipt may be shown. */
+export function receiptIsHonest() { return isHonestReceipt(receipt()); }
+
+/** isHonestReceipt mirrors the Go/SDK guard: assurance from the verifier, node never trusted, and a local receipt claims no anchor on a public network.
+ *  A local run does anchor its proof, on a network of its own, so it may state L4 when its label names that network and its command passes the pin. */
+export function isHonestReceipt(r) {
   if (r.source !== 'verifykit' || r.nodeTrusted !== false) return false;
-  if (r.network === 'local' && (r.l0Verified || String(r.assuranceLevel).toUpperCase().includes('L4'))) return false;
-  return true;
+  if (r.network !== 'local') return true;
+  if (r.l0Verified) return false;
+  if (!String(r.assuranceLevel).toUpperCase().includes('L4')) return true;
+  return /^L4\/G\d local-embedded:/.test(String(r.assuranceLabel)) && String(r.independentCommand).includes('--l0-pin');
 }

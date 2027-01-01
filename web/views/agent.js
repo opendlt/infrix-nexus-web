@@ -9,6 +9,8 @@
 // It deliberately does NOT show raw canonical spine details by default — those
 // live behind an expandable "details" section for power users.
 
+import { VERDICT } from '/lib/verdictText.js';
+
 function el(tag, cls, text) {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -217,7 +219,7 @@ function renderResult(host, resp) {
     const line = el('div', 'agent-assurance');
     line.appendChild(el('span', 'agent-assurance-level', `${a.proofLevel || '—'}/${a.governanceLevel || '—'}`));
     line.appendChild(el('span', 'agent-assurance-trust',
-      a.trustsInfrixNode ? 'trusts node' : 'independently verified (no node trust)'));
+      VERDICT.server));
     card.appendChild(line);
   }
 

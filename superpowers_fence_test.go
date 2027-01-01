@@ -119,9 +119,10 @@ func TestSP_PulseTrends(t *testing.T) {
 	spMustContain(t, "lib/telemetry.js", spAsset(t, "lib/telemetry.js"), "renderSparkline", "detectAnomalies")
 }
 
-// SP8 — the L0 button is live (not disabled), and the receipt only reaches L4
-// through validateReceipt (fail-closed). The node-trusting evidence.verify must
-// NOT be used to claim L4.
+// SP8 — the L0 button is live (not disabled), and what it finds gives no level:
+// the node names the endpoint, and nothing compares the transaction with the
+// package, so only `infrix verify --l0` gives L4. The node-trusting
+// evidence.verify must NOT be used to claim it either.
 func TestSP_L0CrossCheckHonest(t *testing.T) {
 	ev := spAsset(t, "lib/evidenceProof.js")
 	spMustContain(t, "lib/evidenceProof.js", ev, "crossCheckL0", "evidence-l0-crosscheck")
@@ -132,7 +133,12 @@ func TestSP_L0CrossCheckHonest(t *testing.T) {
 	}
 
 	prove := spAsset(t, "views/prove.js")
-	spMustContain(t, "views/prove.js", prove, "crossCheckL0", "validateReceipt", "proofLevel: 'L4'")
+	spMustContain(t, "views/prove.js", prove, "crossCheckL0", "banner.textContent = anchorSeen(r.network);", "status.textContent = found ? anchorSeen(r.network) :")
+	for _, level := range []string{"proofLevel", "governanceLevel", "l0Verified:", "'L4"} {
+		if strings.Contains(prove, level) {
+			t.Errorf("views/prove.js gives a level (%q): the browser's checks earn none", level)
+		}
+	}
 
 	l0 := spAsset(t, "lib/l0CrossCheck.js")
 	if strings.Contains(l0, "'evidence.verify'") {

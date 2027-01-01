@@ -88,7 +88,7 @@ function populate(root, persona) {
   // --- Proof receipt cards ---
   const receiptSec = section('Proof receipts', 'The canonical receipt: outcome, honest badges, trust answer, raw artifacts behind a disclosure.');
   receiptSec.appendChild(buildProofReceiptCard({
-    status: 'verified', summary: 'Proof verified without trusting this node.',
+    status: 'verified', summary: 'Proof verified by infrix verify.',
     state: STATES.liveL0.state, trust: 'No one — anyone can re-run the maths.',
     artifacts: [{ label: 'proof', value: 'L4/G2' }, { label: 'anchor tx', value: 'kermit-tx-abc123' }, { label: 'receipt hash', value: 'sha256:deadbeef' }],
   }, { showPlain: true }));

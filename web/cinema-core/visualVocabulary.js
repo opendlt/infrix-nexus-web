@@ -202,11 +202,27 @@
   // Cinema is NON-COMMITTING: it visualizes canonical artifacts, it is never
   // canonical truth itself. Proof mode labels each claim with how strongly it
   // is backed. NEVER imply L4 (full external finality) without an L0 anchor.
+  // What Cinema may say about the trust behind a bundle: every such sentence is here, once. Cinema reads a bundle and compares its parts. It checks no
+  // signature and does not look for the anchor, so it calls nothing verified; `infrix verify` does that.
+  const VERDICT = {
+    intact: 'This bundle agrees with itself. Its signatures and its anchor were not checked here; run infrix verify.',
+    broken: 'A check did not pass: this bundle does not agree with itself.',
+    host: 'Every check that this page runs passed.',
+    checking: 'Checks in your browser that the bundle agrees with itself. Signatures and the anchor are not checked here.',
+    panel: 'What the bundle holds. Nothing in it was checked here; run infrix verify.',
+    server: "the node's own check",
+    carries: 'The bundle carries: ',
+    anchorNamed: 'The bundle names an Accumulate L0 anchor.',
+    anchorBlock: (block) => 'It names block ' + block + '; infrix verify --l0 checks it.',
+    witnessNamed: 'The bundle carries witness signatures.',
+    witnessNote: 'They are not checked here; infrix verify checks them.',
+  };
+
   const ASSURANCE = {
     OFFLINE: { id: 'offline', label: 'Offline (structural)', rank: 0, color: COLORS.Encrypted, note: 'Bundle is internally consistent; not checked against any network.' },
-    REPLAY: { id: 'replay', label: 'Replay-verified', rank: 1, color: COLORS.PlanStep, note: 'Re-executed from the portable capsule; deterministic result matches.' },
-    L0: { id: 'l0', label: 'L0-anchored', rank: 2, color: COLORS.Anchor, note: 'Evidence digest is anchored on Accumulate L0.' },
-    WITNESS: { id: 'witness', label: 'Witness-quorum', rank: 3, color: COLORS.DisclosureProof, note: 'Independent witnesses co-signed the receipt.' },
+    REPLAY: { id: 'replay', label: 'Replay capsule', rank: 1, color: COLORS.PlanStep, note: 'The bundle carries a replay capsule.' },
+    L0: { id: 'l0', label: 'L0 anchor named', rank: 2, color: COLORS.Anchor, note: VERDICT.anchorNamed },
+    WITNESS: { id: 'witness', label: 'Witness signatures', rank: 3, color: COLORS.DisclosureProof, note: VERDICT.witnessNamed },
   };
 
   // Allowed assurance id set, in ladder order. Used to validate proof bundles.
@@ -268,7 +284,7 @@
 
   const api = {
     NODE_KINDS, EDGE_KINDS, SHAPES, COLORS, DISCLOSURE, ASSURANCE,
-    ASSURANCE_ORDER, VOCABULARY_MANIFEST, colorCss, kindFamily,
+    VERDICT, ASSURANCE_ORDER, VOCABULARY_MANIFEST, colorCss, kindFamily,
     SHAPE_BY_KIND, shapeForKind,
   };
 

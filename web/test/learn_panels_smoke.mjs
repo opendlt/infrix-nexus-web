@@ -134,7 +134,7 @@ const lp = await import(pathToFileURL(copyTree('lib/learnPanels.js')).href);
     version: '1',
     subject: { type: 'evidence', id: 'bundle-x' },
     status: 'verified',
-    summary: 'Verified without trusting the Infrix node.',
+    summary: 'Verified by infrix verify.',
     assurance: { proofLevel: 'L3', governanceLevel: 'G2', label: 'L3/G2', nodeTrusted: false, l0Verified: false, replayVerified: true, witnessQuorumVerified: false },
     artifacts: {}, verification: {}, warnings: [],
   };

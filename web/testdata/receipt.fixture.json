@@ -4,8 +4,8 @@
     "title": "Regulated escrow — proof receipt",
     "network": "local",
     "plainSummary": "An escrow released funds only after the buyer approved, a regulator could view the invoice, and two operators witnessed it. This receipt lets anyone re-check that outcome without trusting the Infrix node.",
-    "assuranceLevel": "L3 / G2",
-    "assuranceLabel": "Locally verified (L3 / G2). Live L0 not checked; the node is never trusted.",
+    "assuranceLevel": "L4/G2",
+    "assuranceLabel": "L4/G2 local-embedded: verified against the run's own in-process Accumulate network, with the pin the run wrote. Kermit was not checked; the node is never trusted.",
     "verified": true,
     "l0Verified": false,
     "nodeTrusted": false,
@@ -16,11 +16,11 @@
       "The proof's integrity is recomputed offline — the node asserts nothing the verifier did not confirm."
     ],
     "whatNotVerified": [
-      "The Accumulate L0 anchor (L4) — a local run never confirms it; run on Kermit for L0 confirmation.",
+      "An anchor on Accumulate's public network: a local run never writes one. Run on Kermit and pass --l0 to confirm it there.",
       "The witness quorum (two independent operators) — verified on Kermit with registered witnesses, deferred on a local run."
     ],
-    "independentCommand": "infrix verify ./regulated-escrow.share.json",
-    "l0AnchorStatus": "Not checked on this local run. On Kermit the anchor is confirmed against Accumulate L0 for L4.",
+    "independentCommand": "infrix scenario verify-story regulated-escrow.share.infrixstory.bundle.json --l0-pin \u003crun\u003e/pin.local-embedded.json",
+    "l0AnchorStatus": "Confirmed on the run's own in-process Accumulate network, under its pin. Not written to Kermit by this local run.",
     "witnessStatus": "Deferred: a Kermit run with registered witnesses proves the two-operator quorum.",
     "cinemaReplay": "cinema/regulated-escrow.replay.json",
     "downloadBundle": "regulated-escrow.share.infrixstory.bundle.json",

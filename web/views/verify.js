@@ -32,6 +32,7 @@ import {
   deeplinkButton,
 } from '/lib/spineCommon.js';
 import { verifyExportedFile } from '/lib/verifyExport.js';
+import { VERDICT } from '/lib/verdictText.js';
 
 let rootEl = null;
 let currentSubpath = [];
@@ -192,8 +193,13 @@ function renderVerifyResult(result, pkg) {
   const summary = document.createElement('div');
   summary.className = `verify-summary verify-${result.passed ? 'pass' : 'fail'}`;
   const passedCount = result.checks.filter((c) => c.passed).length;
-  summary.textContent = `${result.passed ? '✓ All checks passed' : '✗ Verification failed'} — ${passedCount}/${result.checks.length}`;
+  summary.textContent = `${result.passed ? '✓ ' + VERDICT.intactHeadline : '✗ ' + VERDICT.brokenHeadline} — ${passedCount}/${result.checks.length}`;
   wrap.appendChild(summary);
+
+  const meaning = document.createElement('p');
+  meaning.className = 'verify-meaning';
+  meaning.textContent = result.passed ? VERDICT.intact : VERDICT.broken;
+  wrap.appendChild(meaning);
 
   const list = document.createElement('ul');
   list.className = 'verify-checks';
