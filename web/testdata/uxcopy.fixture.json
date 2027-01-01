@@ -2,7 +2,7 @@
   "_generatedBy": "infrix uxcopy generate",
   "_source": "pkg/uxcopy",
   "_schemaVersion": 1,
-  "_contentSha256": "9c08c6a4496ce466214bc657c234bb31ec2f6ff3bca3852d9b71163093240343",
+  "_contentSha256": "e6d319b11d7db048c6ced6c4d52ed4e53d3cb37820a17b8ba04977e98db093d7",
   "version": "1",
   "labels": [
     {
@@ -1600,6 +1600,13 @@
       "short": "The node answers no state-mirror read",
       "plain": "No operator-capability check is wired on this node, so the state-mirror status answers no one.",
       "technical": "error_code: STATEMIRROR_UNAVAILABLE"
+    },
+    {
+      "id": "error.STATE_HEIGHT_NOT_HELD",
+      "category": "error",
+      "short": "The state at that block is not held",
+      "plain": "The node holds the committed state at its current block alone, and the read named another block; ask with no height, and read the block the answer names.",
+      "technical": "error_code: STATE_HEIGHT_NOT_HELD"
     },
     {
       "id": "error.SUBMISSION_OUTCOME_UNKNOWN",
@@ -5736,6 +5743,19 @@
       ],
       "docs": "docs/errors/state-mirror-door.md",
       "technical": "error_code: STATEMIRROR_UNAVAILABLE"
+    },
+    {
+      "code": "STATE_HEIGHT_NOT_HELD",
+      "title": "The state at that block is not held",
+      "plainMeaning": "The node holds the committed state at its current block alone, and the read named another block; ask with no height, and read the block the answer names.",
+      "fixes": [
+        {
+          "label": "Read the message and the summary, correct what they name, and ask again.",
+          "safeToRun": false
+        }
+      ],
+      "docs": "docs/errors/api-v4.md",
+      "technical": "error_code: STATE_HEIGHT_NOT_HELD"
     },
     {
       "code": "SUBMISSION_OUTCOME_UNKNOWN",
