@@ -46,7 +46,7 @@ test('validateScenarioShape accepts a good scenario and rejects bad ones', () =>
 });
 
 test('assurancePreview is honest about local vs kermit', () => {
-  assert.match(lib.assurancePreview('regulated-escrow', 'local'), /L3/);
-  assert.match(lib.assurancePreview('regulated-escrow', 'local'), /never claims L4/);
+  assert.match(lib.assurancePreview('regulated-escrow', 'local'), /local-embedded/);
+  assert.match(lib.assurancePreview('regulated-escrow', 'local'), /with the pin it writes .*Without the pin the package is intact and not verified/);
   assert.match(lib.assurancePreview('regulated-escrow', 'kermit'), /L4/);
 });

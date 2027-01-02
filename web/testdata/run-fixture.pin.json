@@ -1,0 +1,1 @@
+{"pin":{"network":"local-embedded","chainId":"embedded.Directory","initialHeight":1,"genesisTime":{"seconds":1798857767,"nanos":0},"validators":{"validators":[{"pubKey":"c7b49e5941a07dbc6cc724ff8a1589eaa4341a3dffa1ce36162002a50e2fae38","votingPower":10}]}},"governanceAccount":"acc://escrow-operator.acme/governance","governancePage":"acc://escrow-operator.acme/book/2"}

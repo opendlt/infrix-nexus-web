@@ -3,7 +3,7 @@
 // Proves the browser twin (lib/receipt.js) reads the Go-generated fixture and
 // reports honest results: the receipt comes from the verifier, never trusts the
 // node, discloses what was not verified, gives an independent verification
-// command, and a local receipt never claims L0/L4.
+// command, and a local receipt claims L4 only of its own network.
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';

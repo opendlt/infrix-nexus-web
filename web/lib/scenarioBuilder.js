@@ -66,6 +66,6 @@ export function assurancePreview(templateId, network) {
       : 'This template is not supported on Kermit.';
   }
   return t.localSupport
-    ? 'Locally: a deterministic, offline proof that caps at L3 (no live L0). The story is independently verifiable; it never claims L4.'
-    : 'This template needs Kermit for its full claim; a local run produces a governed L3 proof and reports the rest honestly.';
+    ? 'Locally: an offline proof, verified against the run\'s own network with the pin it writes (up to L4/G2 local-embedded). Without the pin the package is intact and not verified.'
+    : 'This template needs Kermit for its full claim; a local run is verified with the pin it writes and reports the rest honestly.';
 }

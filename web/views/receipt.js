@@ -5,7 +5,7 @@
 // not verified, the independent verification command, the L0 anchor status, the
 // witness status, the Cinema replay, the download bundle, and the embed widget.
 // Assurance always comes from the verifier; the node is never trusted, and a
-// local receipt never claims L0/L4.
+// local receipt claims L4 only of its own network, with the pin that checks it.
 
 import { elt, setAttrs } from '/lib/uxDom.js';
 import { copyCommand } from '/lib/copyCommand.js';

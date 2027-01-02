@@ -16,6 +16,7 @@
 // matrix, the chain walker, and cross-bindings. Export-portable +
 // download-report controls let the user persist the proof.
 
+import { mountVerifierPanel } from '/components/verifierPanel.js';
 import { rpcWithDisclosure, errorStateNode, jsonBlock } from '/lib/spineCommon.js';
 import { renderEvidenceProof } from '/lib/evidenceProof.js';
 import { verifyExportedFile } from '/lib/verifyExport.js';
@@ -253,6 +254,7 @@ function renderDropZone() {
       receiptHost.className = 'prove-receipt-host';
       result.appendChild(receiptHost);
       mountProofReceipt(receiptHost, receipt);
+      mountVerifierPanel(result, text); // the check above gives no verdict; the verifier itself does
 
       // RUNBOOK-07 SP8 — when the package names an anchor transaction, offer to look for it on L0. That it is there does not show that it anchors this
       // package, so the receipt stays as it is.

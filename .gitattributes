@@ -4,3 +4,5 @@
 # Binary assets (images, fonts) are auto-detected and left untouched.
 * text=auto eol=lf
 web/testdata/*.json text eol=lf
+# The verifier is run only when its bytes are the ones its manifest names.
+*.wasm binary

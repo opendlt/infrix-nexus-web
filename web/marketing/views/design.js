@@ -24,7 +24,7 @@ const STATES = {
     state: { verified: true, cryptographicallyVerified: true, l0Verified: true, replayVerified: true, nodeTrusted: false, witnessQuorumMet: true, distinctOperatorsMet: true, network: 'kermit', proofLevel: 'L4', governanceLevel: 'G2' },
   },
   offline: {
-    label: 'Offline (caps at L3)',
+    label: 'Verified offline against a pin',
     state: { verified: true, cryptographicallyVerified: true, l0Verified: false, nodeTrusted: false, proofLevel: 'L3' },
   },
   attested: {
@@ -93,9 +93,9 @@ function populate(root, persona) {
     artifacts: [{ label: 'proof', value: 'L4/G2' }, { label: 'anchor tx', value: 'kermit-tx-abc123' }, { label: 'receipt hash', value: 'sha256:deadbeef' }],
   }, { showPlain: true }));
   receiptSec.appendChild(buildProofReceiptCard({
-    status: 'partial', summary: 'Verified offline; live L0 not confirmed.',
+    status: 'verified', summary: 'Verified offline against the pin of the network it was made on; live L0 not confirmed.',
     state: STATES.offline.state, trust: 'No one — checked offline.',
-    warnings: ['The L0 anchor was not confirmed here (caps at L3).'],
+    warnings: ['The anchor was checked against the pin, not on a live Accumulate network.'],
     artifacts: [{ label: 'proof', value: 'L3/G1' }],
   }, { showPlain: true }));
   receiptSec.appendChild(buildProofReceiptCard({

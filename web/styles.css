@@ -9357,6 +9357,9 @@ svg.dag-edges .dag-arrow-fill-failed   { fill: var(--danger); }
 
 /* SP8 — L0 cross-check status. */
 .evidence-l0-status, .prove-l0-status { margin-top: 8px; font-size: 13px; }
+.prove-verifier { margin-top: 12px; display: grid; gap: 8px; justify-items: start; font-size: 13px; }
+.prove-verifier-answer { width: 100%; }
+.prove-verifier-details { margin: 6px 0 0; padding-left: 18px; }
 .evidence-l0-status.is-ok, .prove-l0-status.is-ok { color: var(--ok); }
 .evidence-l0-status.is-fail, .prove-l0-status.is-fail { color: var(--alert); }
 .evidence-l0-status.is-checking, .prove-l0-status.is-checking { color: var(--text-dim); }

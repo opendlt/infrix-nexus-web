@@ -96,7 +96,7 @@ func Asset(p string) ([]byte, error) {
 func Root() fs.FS { return webRoot }
 
 // contentTypeFor returns the MIME type for an embedded asset path. The asset
-// tree only ships .html / .css / .js / .json / .svg / images, so a short
+// tree only ships .html / .css / .js / .json / .svg / .wasm / images, so a short
 // whitelist is sufficient and avoids http.DetectContentType returning
 // "text/plain" for ES modules.
 func contentTypeFor(p string) string {
@@ -115,6 +115,8 @@ func contentTypeFor(p string) string {
 		return "image/png"
 	case strings.HasSuffix(p, ".woff2"):
 		return "font/woff2"
+	case strings.HasSuffix(p, ".wasm"):
+		return "application/wasm"
 	}
 	return "application/octet-stream"
 }
