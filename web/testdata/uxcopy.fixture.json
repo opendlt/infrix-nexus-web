@@ -2,7 +2,7 @@
   "_generatedBy": "infrix uxcopy generate",
   "_source": "pkg/uxcopy",
   "_schemaVersion": 1,
-  "_contentSha256": "9c08c6a4496ce466214bc657c234bb31ec2f6ff3bca3852d9b71163093240343",
+  "_contentSha256": "30dede489e1faad89514f7eab1b79f8822bfb45f5074c3f012ed61b8d7eb2922",
   "version": "1",
   "labels": [
     {
@@ -60,6 +60,16 @@
       "short": "Distinct operators met",
       "plain": "The confirmations came from genuinely separate operators, not one party.",
       "technical": "Valid witnesses span the required number of DISTINCT independent operators."
+    },
+    {
+      "id": "assurance.intact",
+      "category": "assurance",
+      "short": "Intact, not verified",
+      "plain": "The hashes match and the parts agree, but nothing outside the package was checked.",
+      "technical": "No check failed and no credited level rests on a pin or an L0 endpoint the verifier was given. Anybody can write such a package.",
+      "neverUseWhen": [
+        "verified=true"
+      ]
     },
     {
       "id": "assurance.live_l0",
@@ -144,6 +154,13 @@
       "short": "Two governed acts waited on each other",
       "plain": "Governed acts are serialized on the rows they write: a row one act holds is invisible to every other act until it commits, and an act that needs it waits. Two acts each held a row the other needed (two calls that each call the other's contract, or two acts that touch the same records in opposite orders), so the act that asked second was refused at once rather than left to wait out its budget.",
       "technical": "error_code: ACT_CONFLICT"
+    },
+    {
+      "id": "error.ACT_FAILED",
+      "category": "error",
+      "short": "The act ran and did not succeed",
+      "plain": "The approval was recorded and was the last one needed, so the act ran; it failed, for the reason in the cause.",
+      "technical": "error_code: ACT_FAILED"
     },
     {
       "id": "error.AGENT_APPROVAL_EXPIRED",
@@ -555,8 +572,15 @@
       "id": "error.CLI_USAGE",
       "category": "error",
       "short": "That flag or command isn't recognized",
-      "plain": "Infrix did not recognize a flag, argument, or subcommand in the command line.",
+      "plain": "Infrix did not recognize a flag, argument, or subcommand in the command line, or a required one is missing.",
       "technical": "error_code: CLI_USAGE"
+    },
+    {
+      "id": "error.COMMAND_REFUSED",
+      "category": "error",
+      "short": "The command refused what it was given",
+      "plain": "A value, a name or a state the command was given is one it does not take; the cause says which and why.",
+      "technical": "error_code: COMMAND_REFUSED"
     },
     {
       "id": "error.COMMERCIAL_GENERATION_STALE",
@@ -769,6 +793,20 @@
       "technical": "error_code: IDENTITY_NOT_VERIFIED"
     },
     {
+      "id": "error.INPUT_NOT_FOUND",
+      "category": "error",
+      "short": "A file the command reads is not there",
+      "plain": "The command was given the path of a file or folder that does not exist.",
+      "technical": "error_code: INPUT_NOT_FOUND"
+    },
+    {
+      "id": "error.INPUT_UNREADABLE",
+      "category": "error",
+      "short": "The input is not in the form the command takes",
+      "plain": "What the command read does not parse; the cause names what it found.",
+      "technical": "error_code: INPUT_UNREADABLE"
+    },
+    {
       "id": "error.INSUFFICIENT_TRUST",
       "category": "error",
       "short": "Insufficient trust",
@@ -818,6 +856,13 @@
       "technical": "error_code: KEYBOOK_PROOF_UNAVAILABLE"
     },
     {
+      "id": "error.L0_ACCOUNT_NOT_FOUND",
+      "category": "error",
+      "short": "Accumulate has no such account",
+      "plain": "The network answered: there is no account at the url it was asked for.",
+      "technical": "error_code: L0_ACCOUNT_NOT_FOUND"
+    },
+    {
       "id": "error.L0_ANCHOR_UNAVAILABLE",
       "category": "error",
       "short": "The L0 anchor is unavailable",
@@ -865,6 +910,13 @@
       "short": "This node cannot verify the signer against Accumulate L0",
       "plain": "This node cannot verify the signer against Accumulate L0.",
       "technical": "error_code: L0_KEY_PAGE_RESOLVER_MISSING\ncause: the L0 key-page resolver is not configured on this node"
+    },
+    {
+      "id": "error.L0_REFUSED",
+      "category": "error",
+      "short": "Accumulate refused the request",
+      "plain": "The network received what it was asked and would not do it; the cause is its own answer.",
+      "technical": "error_code: L0_REFUSED"
     },
     {
       "id": "error.L0_SIGNER_VERSION_MISMATCH",
@@ -986,6 +1038,13 @@
       "technical": "error_code: NODE_BOOT_FAILED"
     },
     {
+      "id": "error.NODE_FAILED",
+      "category": "error",
+      "short": "The node could not answer",
+      "plain": "The node took the request and could not answer it: a part of the node this request needs is not running or not configured (503), or the node had a fault of its own (500). The node's own words are in the cause.",
+      "technical": "error_code: NODE_FAILED"
+    },
+    {
       "id": "error.NODE_OWNED_ACTION",
       "category": "error",
       "short": "That action is the node's own and cannot be submitted",
@@ -1005,6 +1064,13 @@
       "short": "The node refused the request",
       "plain": "The node read the request and answered with a 4xx other than 401: a value outside what the route accepts, a missing disclosure context, or an object the node does not hold. The node's own error code and message are in the cause and the support data (httpStatus, nodeCode).",
       "technical": "error_code: NODE_REQUEST_REFUSED"
+    },
+    {
+      "id": "error.NODE_UNREACHABLE",
+      "category": "error",
+      "short": "The node did not answer",
+      "plain": "No Infrix node answered at the address the command asked.",
+      "technical": "error_code: NODE_UNREACHABLE"
     },
     {
       "id": "error.NOT_ACCEPTABLE",
@@ -1152,6 +1218,13 @@
       "short": "The proof bundle is malformed",
       "plain": "The portable evidence package could not be parsed or is structurally invalid.",
       "technical": "error_code: PROOF_MALFORMED"
+    },
+    {
+      "id": "error.PROOF_NOTHING_PROVEN",
+      "category": "error",
+      "short": "The package is intact, and nothing outside it was checked",
+      "plain": "The hashes match and the parts agree. Whoever wrote the package chose all of them, so that alone proves nothing: anybody can write such a package.",
+      "technical": "error_code: PROOF_NOTHING_PROVEN"
     },
     {
       "id": "error.PROOF_NOT_VERIFIED",
@@ -1600,6 +1673,27 @@
       "short": "The node answers no state-mirror read",
       "plain": "No operator-capability check is wired on this node, so the state-mirror status answers no one.",
       "technical": "error_code: STATEMIRROR_UNAVAILABLE"
+    },
+    {
+      "id": "error.STATE_HEIGHT_NOT_HELD",
+      "category": "error",
+      "short": "The state at that block is not held",
+      "plain": "The node holds the committed state at its current block alone, and the read named another block; ask with no height, and read the block the answer names.",
+      "technical": "error_code: STATE_HEIGHT_NOT_HELD"
+    },
+    {
+      "id": "error.STORAGE_KEY_ROTATION_REFUSED",
+      "category": "error",
+      "short": "The storage key was not rotated",
+      "plain": "The rotation was refused before it exchanged a file. The cause says why: a node holds the data directory, the configured key is not the one it is sealed under, the new key cannot be used, or a stored value does not open.",
+      "technical": "error_code: STORAGE_KEY_ROTATION_REFUSED"
+    },
+    {
+      "id": "error.STORAGE_KEY_ROTATION_UNFINISHED",
+      "category": "error",
+      "short": "A rotation of the storage key was interrupted",
+      "plain": "The rotation stopped while it exchanged the files, so some are sealed under the new key and some under the old one. Every new file was written and checked before the exchange began.",
+      "technical": "error_code: STORAGE_KEY_ROTATION_UNFINISHED"
     },
     {
       "id": "error.SUBMISSION_OUTCOME_UNKNOWN",
@@ -2427,6 +2521,7 @@
       "colorRole": "positive",
       "screenReader": "Cryptographically verified: all cryptographic bindings checked.",
       "allowedConditions": [
+        "verified=true",
         "cryptographicallyVerified=true"
       ],
       "disallowedConditions": []
@@ -2457,6 +2552,22 @@
         "witnessQuorumMet=true"
       ],
       "disallowedConditions": []
+    },
+    {
+      "id": "assurance.intact",
+      "short": "Intact, not verified",
+      "plain": "The hashes match and the parts agree, but nothing outside the package was checked.",
+      "technical": "No check failed and no credited level rests on a pin or an L0 endpoint the verifier was given. Anybody can write such a package.",
+      "icon": "package",
+      "colorRole": "caution",
+      "screenReader": "Intact, not verified: the hashes match and the parts agree, but nothing outside the package was checked.",
+      "allowedConditions": [
+        "intact=true",
+        "verified=false"
+      ],
+      "disallowedConditions": [
+        "verified=true"
+      ]
     },
     {
       "id": "assurance.live_l0",
@@ -2514,6 +2625,7 @@
       "colorRole": "info",
       "screenReader": "No node trust required: the proof is verifiable without trusting the node.",
       "allowedConditions": [
+        "verified=true",
         "nodeTrusted=false"
       ],
       "disallowedConditions": [
@@ -2529,6 +2641,7 @@
       "colorRole": "info",
       "screenReader": "Offline verified: cryptographic bindings checked offline; L0 not confirmed.",
       "allowedConditions": [
+        "verified=true",
         "cryptographicallyVerified=true",
         "l0Verified=false"
       ],
@@ -2569,6 +2682,7 @@
       "colorRole": "positive",
       "screenReader": "Replay matched: re-execution reproduced the recorded outcome.",
       "allowedConditions": [
+        "verified=true",
         "replayVerified=true"
       ],
       "disallowedConditions": []
@@ -2738,6 +2852,20 @@
       "retryGuidance": "This is often transient — wait a moment and try again.",
       "docs": "docs/errors/act-conflict.md",
       "technical": "error_code: ACT_CONFLICT"
+    },
+    {
+      "code": "ACT_FAILED",
+      "title": "The act ran and did not succeed",
+      "plainMeaning": "The approval was recorded and was the last one needed, so the act ran; it failed, for the reason in the cause.",
+      "fixes": [
+        {
+          "label": "Read the outcome of the act",
+          "command": "infrix intent outcome \u003cintent-id\u003e",
+          "safeToRun": true
+        }
+      ],
+      "docs": "docs/errors/intent.md",
+      "technical": "error_code: ACT_FAILED"
     },
     {
       "code": "AGENT_APPROVAL_EXPIRED",
@@ -3553,7 +3681,7 @@
     {
       "code": "CLI_USAGE",
       "title": "That flag or command isn't recognized",
-      "plainMeaning": "Infrix did not recognize a flag, argument, or subcommand in the command line.",
+      "plainMeaning": "Infrix did not recognize a flag, argument, or subcommand in the command line, or a required one is missing.",
       "fixes": [
         {
           "label": "See the valid flags and subcommands",
@@ -3563,6 +3691,20 @@
       ],
       "docs": "docs/errors/README.md",
       "technical": "error_code: CLI_USAGE"
+    },
+    {
+      "code": "COMMAND_REFUSED",
+      "title": "The command refused what it was given",
+      "plainMeaning": "A value, a name or a state the command was given is one it does not take; the cause says which and why.",
+      "fixes": [
+        {
+          "label": "See what the command takes",
+          "command": "infrix \u003ccommand\u003e --help",
+          "safeToRun": true
+        }
+      ],
+      "docs": "docs/errors/command-input.md",
+      "technical": "error_code: COMMAND_REFUSED"
     },
     {
       "code": "COMMERCIAL_GENERATION_STALE",
@@ -4016,6 +4158,34 @@
       "technical": "error_code: IDENTITY_NOT_VERIFIED"
     },
     {
+      "code": "INPUT_NOT_FOUND",
+      "title": "A file the command reads is not there",
+      "plainMeaning": "The command was given the path of a file or folder that does not exist.",
+      "fixes": [
+        {
+          "label": "Check the path against what the command takes",
+          "command": "infrix \u003ccommand\u003e --help",
+          "safeToRun": true
+        }
+      ],
+      "docs": "docs/errors/command-input.md",
+      "technical": "error_code: INPUT_NOT_FOUND"
+    },
+    {
+      "code": "INPUT_UNREADABLE",
+      "title": "The input is not in the form the command takes",
+      "plainMeaning": "What the command read does not parse; the cause names what it found.",
+      "fixes": [
+        {
+          "label": "See what the command takes",
+          "command": "infrix \u003ccommand\u003e --help",
+          "safeToRun": true
+        }
+      ],
+      "docs": "docs/errors/command-input.md",
+      "technical": "error_code: INPUT_UNREADABLE"
+    },
+    {
       "code": "INSUFFICIENT_TRUST",
       "title": "Insufficient trust",
       "plainMeaning": "A trust profile the act depends on is below the level the act requires.",
@@ -4122,6 +4292,20 @@
       "retryGuidance": "This is often transient — wait a moment and try again.",
       "docs": "docs/errors/l0.md",
       "technical": "error_code: KEYBOOK_PROOF_UNAVAILABLE"
+    },
+    {
+      "code": "L0_ACCOUNT_NOT_FOUND",
+      "title": "Accumulate has no such account",
+      "plainMeaning": "The network answered: there is no account at the url it was asked for.",
+      "fixes": [
+        {
+          "label": "Check the account's url, and that the endpoint is the network it is on",
+          "command": "infrix l0 compat --endpoint \u003cendpoint\u003e",
+          "safeToRun": true
+        }
+      ],
+      "docs": "docs/errors/l0.md",
+      "technical": "error_code: L0_ACCOUNT_NOT_FOUND"
     },
     {
       "code": "L0_ANCHOR_UNAVAILABLE",
@@ -4240,6 +4424,19 @@
       ],
       "docs": "docs/errors/l0-key-page-resolver-missing.md",
       "technical": "error_code: L0_KEY_PAGE_RESOLVER_MISSING\ncause: the L0 key-page resolver is not configured on this node"
+    },
+    {
+      "code": "L0_REFUSED",
+      "title": "Accumulate refused the request",
+      "plainMeaning": "The network received what it was asked and would not do it; the cause is its own answer.",
+      "fixes": [
+        {
+          "label": "Read the cause, correct what it names, and send a new request",
+          "safeToRun": false
+        }
+      ],
+      "docs": "docs/errors/l0.md",
+      "technical": "error_code: L0_REFUSED"
     },
     {
       "code": "L0_SIGNER_VERSION_MISMATCH",
@@ -4509,6 +4706,21 @@
       "technical": "error_code: NODE_BOOT_FAILED"
     },
     {
+      "code": "NODE_FAILED",
+      "title": "The node could not answer",
+      "plainMeaning": "The node took the request and could not answer it: a part of the node this request needs is not running or not configured (503), or the node had a fault of its own (500). The node's own words are in the cause.",
+      "fixes": [
+        {
+          "label": "See which parts of the node run",
+          "command": "infrix api subsystems",
+          "safeToRun": true
+        }
+      ],
+      "retryGuidance": "This is often transient — wait a moment and try again.",
+      "docs": "docs/errors/node-auth.md",
+      "technical": "error_code: NODE_FAILED"
+    },
+    {
       "code": "NODE_OWNED_ACTION",
       "title": "That action is the node's own and cannot be submitted",
       "plainMeaning": "The node refused the intent at admission: the (subsystem, action) it names is an act the node performs on itself and records as its own system intent. A well-formed request cannot make it a request.",
@@ -4548,6 +4760,26 @@
       ],
       "docs": "docs/errors/node-auth.md",
       "technical": "error_code: NODE_REQUEST_REFUSED"
+    },
+    {
+      "code": "NODE_UNREACHABLE",
+      "title": "The node did not answer",
+      "plainMeaning": "No Infrix node answered at the address the command asked.",
+      "fixes": [
+        {
+          "label": "Ask the node for its status at the address you mean",
+          "command": "infrix network status --rpc \u003cnode url\u003e",
+          "safeToRun": true
+        },
+        {
+          "label": "Work without a node first",
+          "command": "infrix demo start",
+          "safeToRun": true
+        }
+      ],
+      "retryGuidance": "This is often transient — wait a moment and try again.",
+      "docs": "docs/errors/command-input.md",
+      "technical": "error_code: NODE_UNREACHABLE"
     },
     {
       "code": "NOT_ACCEPTABLE",
@@ -4845,7 +5077,7 @@
         },
         {
           "label": "Inspect it",
-          "command": "infrix verify \u003cbundle\u003e",
+          "command": "infrix verify \u003cbundle\u003e --require L0",
           "safeToRun": true
         }
       ],
@@ -4853,13 +5085,37 @@
       "technical": "error_code: PROOF_MALFORMED"
     },
     {
+      "code": "PROOF_NOTHING_PROVEN",
+      "title": "The package is intact, and nothing outside it was checked",
+      "plainMeaning": "The hashes match and the parts agree. Whoever wrote the package chose all of them, so that alone proves nothing: anybody can write such a package.",
+      "fixes": [
+        {
+          "label": "Read the anchor from Accumulate",
+          "command": "infrix verify \u003cbundle.infrix.json\u003e --l0 kermit",
+          "safeToRun": true
+        },
+        {
+          "label": "Check the package's Accumulate proofs against a pin you hold (a local run writes its own beside its bundle)",
+          "command": "infrix verify \u003cbundle.infrix.json\u003e --l0-pin \u003cpin file\u003e",
+          "safeToRun": true
+        },
+        {
+          "label": "Accept an intact package that is not verified",
+          "command": "infrix verify \u003cbundle.infrix.json\u003e --require L0",
+          "safeToRun": true
+        }
+      ],
+      "docs": "docs/errors/proofs.md",
+      "technical": "error_code: PROOF_NOTHING_PROVEN"
+    },
+    {
       "code": "PROOF_NOT_VERIFIED",
       "title": "The proof did not verify",
       "plainMeaning": "A proof / evidence package did not pass verification (a check failed or the package is not what it claims).",
       "fixes": [
         {
-          "label": "Re-verify and read the failing check",
-          "command": "infrix verify \u003cbundle.infrix.json\u003e --json",
+          "label": "Re-verify with the same --l0-pin (or --l0) and read the failing check",
+          "command": "infrix verify \u003cbundle.infrix.json\u003e --l0-pin \u003cpin file\u003e --json",
           "safeToRun": true
         },
         {
@@ -4879,7 +5135,7 @@
       "fixes": [
         {
           "label": "Supply a witness registry mapping witnesses to operators",
-          "command": "infrix verify \u003cbundle\u003e --witness-registry \u003cfile\u003e",
+          "command": "infrix verify \u003cbundle\u003e --l0 kermit --witness-registry \u003cfile\u003e",
           "safeToRun": true
         }
       ],
@@ -5229,7 +5485,7 @@
       "fixes": [
         {
           "label": "Re-verify the bundle and read the honest verdict",
-          "command": "infrix verify \u003cbundle.infrix.json\u003e --json",
+          "command": "infrix verify \u003cbundle.infrix.json\u003e --l0-pin \u003cpin file\u003e --json",
           "safeToRun": true
         },
         {
@@ -5736,6 +5992,47 @@
       ],
       "docs": "docs/errors/state-mirror-door.md",
       "technical": "error_code: STATEMIRROR_UNAVAILABLE"
+    },
+    {
+      "code": "STATE_HEIGHT_NOT_HELD",
+      "title": "The state at that block is not held",
+      "plainMeaning": "The node holds the committed state at its current block alone, and the read named another block; ask with no height, and read the block the answer names.",
+      "fixes": [
+        {
+          "label": "Read the message and the summary, correct what they name, and ask again.",
+          "safeToRun": false
+        }
+      ],
+      "docs": "docs/errors/api-v4.md",
+      "technical": "error_code: STATE_HEIGHT_NOT_HELD"
+    },
+    {
+      "code": "STORAGE_KEY_ROTATION_REFUSED",
+      "title": "The storage key was not rotated",
+      "plainMeaning": "The rotation was refused before it exchanged a file. The cause says why: a node holds the data directory, the configured key is not the one it is sealed under, the new key cannot be used, or a stored value does not open.",
+      "fixes": [
+        {
+          "label": "Stop the node gracefully, then check what a rotation would do (changes nothing)",
+          "command": "infrix admin rotate-storage-key --config \u003ccfg\u003e --new-key-file \u003cfile\u003e",
+          "safeToRun": true
+        }
+      ],
+      "docs": "docs/errors/storage-key-rotation.md",
+      "technical": "error_code: STORAGE_KEY_ROTATION_REFUSED"
+    },
+    {
+      "code": "STORAGE_KEY_ROTATION_UNFINISHED",
+      "title": "A rotation of the storage key was interrupted",
+      "plainMeaning": "The rotation stopped while it exchanged the files, so some are sealed under the new key and some under the old one. Every new file was written and checked before the exchange began.",
+      "fixes": [
+        {
+          "label": "Finish the exchange (it can be repeated)",
+          "command": "infrix admin rotate-storage-key --config \u003ccfg\u003e --finish",
+          "safeToRun": true
+        }
+      ],
+      "docs": "docs/errors/storage-key-rotation.md",
+      "technical": "error_code: STORAGE_KEY_ROTATION_UNFINISHED"
     },
     {
       "code": "SUBMISSION_OUTCOME_UNKNOWN",
